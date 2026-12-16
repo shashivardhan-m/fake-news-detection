@@ -9,6 +9,8 @@ from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_sc
 from sklearn.model_selection import GroupKFold, LeaveOneGroupOut, StratifiedKFold
 
 from feature_extraction import FeatureExtractor
+from data_utils import article_text, validate_frame
+from dataset_audit import overlap_report
 from preprocessing import TextPreprocessor
 
 
@@ -32,8 +34,11 @@ def run_publisher_held_out_experiment(
         strip_publisher_cues=strip_cues,
     )
 
+    validate_frame(df, text_column, label_column)
+    if df[publisher_column].isna().any():
+        raise ValueError('Missing publisher group')
     df = df.copy()
-    df['clean_text'] = df[text_column].apply(preprocessor.preprocess)
+    df['clean_text'] = article_text(df, text_column).apply(preprocessor.preprocess)
 
     # Filter publishers with enough articles if specified
     pub_counts = df[publisher_column].value_counts()
@@ -46,10 +51,15 @@ def run_publisher_held_out_experiment(
     labels = df[label_column].values
 
     # 1. Standard Stratified K-Fold (Random Split - Publishers Overlap)
-    n_splits = min(5, len(labels) // 2) if len(labels) >= 4 else 2
+    if len(unique_publishers) < 2 or len(set(labels)) < 2:
+        raise ValueError('LOPO needs at least two groups and both classes')
+    n_splits = min(5, int(np.unique(labels, return_counts=True)[1].min()))
+    if n_splits < 2:
+        raise ValueError('Random CV requires two or more examples per class')
     skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
     random_cv_accs = []
     random_cv_f1s = []
+    random_preds = np.empty_like(labels)
 
     for tr_idx, val_idx in skf.split(texts, labels):
         min_df = 1 if len(texts[tr_idx]) < 20 else 2
@@ -60,18 +70,20 @@ def run_publisher_held_out_experiment(
         clf = LogisticRegression(max_iter=1000, class_weight='balanced')
         clf.fit(X_tr, labels[tr_idx])
         preds = clf.predict(X_val)
+        random_preds[val_idx] = preds
 
         random_cv_accs.append(accuracy_score(labels[val_idx], preds))
-        random_cv_f1s.append(f1_score(labels[val_idx], preds, average='macro', zero_division=0))
+        random_cv_f1s.append(f1_score(labels[val_idx], preds, average='macro', labels=[0, 1], zero_division=0))
 
-    avg_random_acc = float(np.mean(random_cv_accs))
-    avg_random_f1 = float(np.mean(random_cv_f1s))
+    avg_random_acc = float(accuracy_score(labels, random_preds))
+    avg_random_f1 = float(f1_score(labels, random_preds, average='macro', labels=[0, 1], zero_division=0))
 
     # 2. Leave-One-Publisher-Out Cross-Validation (LOPO-CV)
     logo = LeaveOneGroupOut()
     lopo_results = []
     all_held_out_preds = []
     all_held_out_trues = []
+    held_out_records = []
 
     for train_idx, test_idx in logo.split(texts, labels, groups=publishers):
         held_out_pub = publishers[test_idx[0]]
@@ -81,7 +93,12 @@ def run_publisher_held_out_experiment(
         train_pubs = set(publishers[train_idx])
         assert held_out_pub not in train_pubs, f"Leakage detected: {held_out_pub} present in training set!"
 
+        overlap = overlap_report(texts[train_idx], texts[test_idx])
+        if overlap['exact_overlap_test_rows'] or overlap['near_overlap_test_rows']:
+            raise ValueError(f'Group {held_out_pub} has duplicate or near-duplicate text across folds')
         # Train model strictly on remaining publishers
+        if len(set(labels[train_idx])) < 2:
+            raise ValueError(f'Holding out {held_out_pub} leaves only one training class')
         min_df = 1 if len(texts[train_idx]) < 20 else 2
         vec = FeatureExtractor(max_features=3000, min_df=min_df)
         X_train = vec.fit_transform(texts[train_idx])
@@ -92,10 +109,11 @@ def run_publisher_held_out_experiment(
         y_pred = clf.predict(X_test)
 
         acc = float(accuracy_score(y_test_subset, y_pred))
-        macro_f1 = float(f1_score(y_test_subset, y_pred, average='macro', zero_division=0))
+        macro_f1 = float(f1_score(y_test_subset, y_pred, average='macro', labels=[0, 1], zero_division=0))
 
         all_held_out_preds.extend(y_pred)
         all_held_out_trues.extend(y_test_subset)
+        held_out_records.extend({'id': str(row_id), 'group': str(held_out_pub), 'label': int(yt), 'prediction': int(yp)} for row_id, yt, yp in zip(df.iloc[test_idx].get('id', test_idx), y_test_subset, y_pred))
 
         lopo_results.append({
             'held_out_publisher': held_out_pub,
@@ -107,7 +125,7 @@ def run_publisher_held_out_experiment(
         })
 
     overall_held_out_acc = float(accuracy_score(all_held_out_trues, all_held_out_preds))
-    overall_held_out_f1 = float(f1_score(all_held_out_trues, all_held_out_preds, average='macro', zero_division=0))
+    overall_held_out_f1 = float(f1_score(all_held_out_trues, all_held_out_preds, average='macro', labels=[0, 1], zero_division=0))
     generalization_penalty = avg_random_acc - overall_held_out_acc
 
     return {
@@ -125,6 +143,8 @@ def run_publisher_held_out_experiment(
             'generalization_drop_due_to_held_out_publisher': round(generalization_penalty, 4),
         },
         'per_held_out_publisher_results': lopo_results,
+        'out_of_fold_predictions': held_out_records,
+        'interpretation': 'Group cross-validation on the supplied dataset; not an independent ISOT-trained test.',
     }
 
 
@@ -179,6 +199,8 @@ def main():
     print(f"{'=' * 70}\n")
 
     report = run_publisher_held_out_experiment(df, publisher_column=pub_col)
+    from data_utils import file_sha256
+    report['dataset_sha256'] = file_sha256(data_path)
 
     print("--- Overall Generalization Summary ---")
     print(f"Random Split CV Accuracy (Publishers Overlap)   : {report['standard_random_split_cv']['mean_accuracy']:.2%}")
@@ -189,6 +211,7 @@ def main():
     pub_df = pd.DataFrame(report['per_held_out_publisher_results'])
     print(pub_df[['held_out_publisher', 'test_sample_size', 'held_out_accuracy', 'held_out_macro_f1']].to_string(index=False))
 
+    os.makedirs(models_dir, exist_ok=True)
     out_json = os.path.join(models_dir, 'publisher_held_out_report.json')
     with open(out_json, 'w') as f:
         json.dump(report, f, indent=2)

@@ -1,29 +1,12 @@
-import os
 import re
-import nltk
-from nltk.corpus import stopwords
-from nltk.stem import PorterStemmer, WordNetLemmatizer
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
-nltk_data_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'nltk_data')
-os.makedirs(nltk_data_dir, exist_ok=True)
-if nltk_data_dir not in nltk.data.path:
-    nltk.data.path.insert(0, nltk_data_dir)
-
-for resource in ('stopwords', 'wordnet', 'omw-1.4'):
-    try:
-        if resource == 'stopwords':
-            stopwords.words('english')
-        else:
-            WordNetLemmatizer().lemmatize('test')
-    except (LookupError, OSError):
-        try:
-            nltk.download(resource, download_dir=nltk_data_dir, quiet=True)
-        except Exception:
-            pass
+# No network calls or environment-dependent corpora at import time.
+PREPROCESSING_VERSION = 2
 
 CONTRACTIONS = {
     "won't": "will not",
-    "can't": "cannot",
+    "can't": "can not",
     "n't": " not",
     "don't": "do not",
     "doesn't": "does not",
@@ -58,12 +41,10 @@ NEGATION_WORDS = {
 
 # Regex patterns matching news agency datelines and publisher artifacts
 REUTERS_DATELINE_PATTERNS = [
-    # E.g., "WASHINGTON (Reuters) -" or "MOSCOW/GENEVA (Reuters) —"
-    re.compile(r'^[A-Z\s,/–\-]+(?:\([A-Za-z\s,/–\-]+\))?\s*\(Reuters\)\s*[-—–]\s*', re.IGNORECASE),
-    re.compile(r'^\(Reuters\)\s*[-—–]\s*', re.IGNORECASE),
-    re.compile(r'\b(?:WASHINGTON|LONDON|PARIS|MOSCOW|BERLIN|GENEVA|BEIJING|NEW YORK)\s+\(Reuters\)\b', re.IGNORECASE),
+    # Match a bounded uppercase locality at the start of a line, not a headline.
+    re.compile(r'^[A-Z][A-Z /,–-]{0,60}\s*\((?:Reuters|REUTERS|AP|AFP)\)\s*[-—–]\s*', re.MULTILINE),
+    re.compile(r'^\((?:Reuters|AP|AFP)\)\s*[-—–]\s*', re.IGNORECASE | re.MULTILINE),
     re.compile(r'\bReuters\b', re.IGNORECASE),
-    # Editorial sign-offs
     re.compile(r'Reporting by\s+[^;.\n]+(?:;\s*Editing by\s+[^.\n]+)?\.?', re.IGNORECASE),
     re.compile(r'Editing by\s+[^.\n]+\.?', re.IGNORECASE),
 ]
@@ -105,34 +86,29 @@ class TextPreprocessor:
     def __init__(
         self,
         use_stemming=False,
-        use_lemmatization=True,
+        use_lemmatization=False,
         preserve_negation=True,
         preserve_numbers=True,
-        strip_publisher_cues=False,
+        strip_publisher_cues=True,
     ):
-        try:
-            base_stopwords = set(stopwords.words('english'))
-        except Exception:
-            base_stopwords = {
-                'the', 'a', 'an', 'in', 'on', 'at', 'of', 'for', 'to', 'is', 'was',
-                'and', 'or', 'as', 'by', 'with', 'from', 'this', 'that', 'it',
-            }
-
+        base_stopwords = set(ENGLISH_STOP_WORDS)
         self.preserve_negation = preserve_negation
-        if self.preserve_negation:
-            self.stop_words = base_stopwords - NEGATION_WORDS
-        else:
-            self.stop_words = set(base_stopwords)
-
-        self.stemmer = PorterStemmer()
-        self.lemmatizer = WordNetLemmatizer()
+        self.stop_words = (base_stopwords - NEGATION_WORDS if preserve_negation
+                           else base_stopwords | NEGATION_WORDS)
+        if use_stemming or use_lemmatization:
+            from nltk.stem import PorterStemmer, WordNetLemmatizer
+            self.stemmer = PorterStemmer()
+            self.lemmatizer = WordNetLemmatizer()
+        if use_stemming and use_lemmatization:
+            raise ValueError("Choose stemming or lemmatization, not both")
         self.use_stemming = use_stemming
         self.use_lemmatization = use_lemmatization
         self.preserve_numbers = preserve_numbers
         self.strip_publisher_cues = strip_publisher_cues
 
     def _expand_contractions(self, text):
-        for contraction, expansion in CONTRACTIONS.items():
+        for contraction in sorted(CONTRACTIONS, key=len, reverse=True):
+            expansion = CONTRACTIONS[contraction]
             text = text.replace(contraction, expansion)
         return text
 
@@ -143,7 +119,7 @@ class TextPreprocessor:
         if self.strip_publisher_cues:
             text = strip_publisher_artifacts(text)
 
-        text = text.lower()
+        text = text.lower().replace('’', "'")
         text = re.sub(r'<[^>]+>', ' ', text)
         text = re.sub(r'http\S+|www\.\S+', ' ', text)
         text = re.sub(r'\S+@\S+', ' ', text)
@@ -165,10 +141,7 @@ class TextPreprocessor:
         if self.use_stemming:
             tokens = [self.stemmer.stem(token) for token in tokens]
         elif self.use_lemmatization:
-            try:
-                tokens = [self.lemmatizer.lemmatize(token) for token in tokens]
-            except Exception:
-                pass
+            tokens = [self.lemmatizer.lemmatize(token) for token in tokens]
 
         return ' '.join(tokens)
 

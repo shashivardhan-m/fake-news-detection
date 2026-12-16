@@ -1,0 +1,45 @@
+name: Full-corpus research (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      acknowledge_terms:
+        description: "I reviewed the source dataset terms and authorize local research use"
+        type: boolean
+        required: true
+        default: false
+      include_claim_diagnostic:
+        description: "Include AVeriTeC claim-only transfer diagnostic (non-commercial research)"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  research:
+    if: inputs.acknowledge_terms
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements-core.txt
+      - run: python src/research_data.py --download-isot --acknowledge-terms
+      - if: inputs.include_claim_diagnostic
+        run: python src/research_data.py --download-averitec --acknowledge-terms
+      - run: python src/research_experiments.py --models lr svm --out research_runs/ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: research-aggregate-results
+          path: |
+            data/research/manifest.json
+            research_runs/ci/summary.json
+          if-no-files-found: warn
+          retention-days: 14

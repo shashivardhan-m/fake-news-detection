@@ -13,7 +13,7 @@ MODEL_CONFIGS = {
     },
     'random_forest': {
         'class': RandomForestClassifier,
-        'kwargs': {'n_estimators': 200, 'max_depth': 30, 'class_weight': 'balanced', 'n_jobs': -1},
+        'kwargs': {'n_estimators': 200, 'max_depth': 30, 'class_weight': 'balanced', 'n_jobs': 1},
         'filename': 'random_forest.joblib',
         'display_name': 'Random Forest',
     },
@@ -34,7 +34,7 @@ MODEL_CONFIGS = {
 
 
 class FakeNewsModel:
-    def __init__(self, model_type='logistic_regression'):
+    def __init__(self, model_type='logistic_regression', random_state=42):
         if model_type not in MODEL_CONFIGS and model_type != 'ensemble':
             raise ValueError(f"Unsupported model type: {model_type}")
 
@@ -46,7 +46,7 @@ class FakeNewsModel:
             return
 
         config = MODEL_CONFIGS[model_type]
-        base_model = config['class'](**config['kwargs'])
+        base_model = config['class'](**config['kwargs'], random_state=random_state)
 
         if config.get('calibrated'):
             self.model = CalibratedClassifierCV(base_model, cv=3)
@@ -59,7 +59,7 @@ class FakeNewsModel:
         self.model = VotingClassifier(
             estimators=estimators,
             voting='soft',
-            n_jobs=-1,
+            n_jobs=1,
         )
         self.model_type = 'ensemble'
 

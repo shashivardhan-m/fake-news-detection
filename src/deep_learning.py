@@ -5,6 +5,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
+from torch.nn.utils.rnn import pack_padded_sequence
+from sklearn.model_selection import train_test_split
 
 
 class SimpleTokenizer:
@@ -20,6 +22,8 @@ class SimpleTokenizer:
         self.is_fitted = False
 
     def fit_on_texts(self, texts):
+        self.word2idx = {'<pad>': 0, '<unk>': 1}
+        self.idx2word = {0: '<pad>', 1: '<unk>'}
         counter = collections.Counter()
         for text in texts:
             if isinstance(text, str):
@@ -27,6 +31,9 @@ class SimpleTokenizer:
 
         most_common = counter.most_common(self.max_words - 2)
         for idx, (word, _) in enumerate(most_common, start=2):
+            if word in ("<pad>", "<unk>"):
+                continue
+            idx = len(self.word2idx)
             self.word2idx[word] = idx
             self.idx2word[idx] = word
 
@@ -74,7 +81,9 @@ class _BiLSTMNet(nn.Module):
 
     def forward(self, x):
         embedded = self.dropout(self.embedding(x))
-        out, (h_n, _) = self.lstm(embedded)
+        lengths = (x != 0).sum(dim=1).clamp(min=1).cpu()
+        packed = pack_padded_sequence(embedded, lengths, batch_first=True, enforce_sorted=False)
+        _, (h_n, _) = self.lstm(packed)
         # Concatenate final forward and backward hidden states
         h_forward = h_n[-2, :, :]
         h_backward = h_n[-1, :, :]
@@ -107,7 +116,11 @@ class _TransformerNet(nn.Module):
         seq_len = x.size(1)
         positions = torch.arange(0, seq_len, device=x.device).unsqueeze(0).expand(x.size(0), seq_len)
         embedded = self.dropout(self.embedding(x) + self.pos_embedding(positions))
-        encoded = self.transformer(embedded)
+        padding_mask = x == 0
+        # An entirely padded row must not mask every key (undefined softmax).
+        padding_mask = padding_mask.clone()
+        padding_mask[:, 0] = False
+        encoded = self.transformer(embedded, src_key_padding_mask=padding_mask)
         # Global mean pooling over non-padding tokens
         mask = (x != 0).unsqueeze(-1)
         sum_encoded = (encoded * mask).sum(dim=1)
@@ -136,19 +149,25 @@ class BaseDeepLearningClassifier:
         padded = self.tokenizer.pad_sequences(sequences)
         return torch.tensor(padded, dtype=torch.long)
 
-    def fit(self, texts, y, validation_split=0.2, epochs=5, batch_size=32, lr=1e-3, verbose=True):
-        if not self.tokenizer.is_fitted:
-            self.tokenizer.fit_on_texts(texts)
-
+    def fit(self, texts, y, validation_split=0.2, epochs=5, batch_size=32, lr=1e-3, verbose=True, random_state=42):
+        texts, y = list(texts), np.asarray(y)
+        if len(texts) != len(y) or len(texts) < 2 or set(y) != {0, 1}:
+            raise ValueError("Training requires matching texts and both binary labels")
+        if not 0 <= validation_split < 1 or epochs < 1 or batch_size < 1:
+            raise ValueError("Invalid training settings")
+        torch.manual_seed(random_state)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(random_state)
+        indices = np.arange(len(texts))
+        n_val = int(len(texts) * validation_split)
+        if n_val >= 2 and len(texts) - n_val >= 2 and np.unique(y, return_counts=True)[1].min() >= 2:
+            train_idx, val_idx = train_test_split(indices, test_size=n_val, stratify=y, random_state=random_state)
+        else:
+            train_idx, val_idx = indices, np.array([], dtype=int)
+            n_val = 0
+        self.tokenizer.fit_on_texts([texts[i] for i in train_idx])
         X_tensor = self._prepare_inputs(texts)
-        y_tensor = torch.tensor(np.asarray(y), dtype=torch.long)
-
-        n_samples = len(texts)
-        n_val = int(n_samples * validation_split)
-        indices = torch.randperm(n_samples)
-
-        train_idx = indices[n_val:]
-        val_idx = indices[:n_val]
+        y_tensor = torch.tensor(y, dtype=torch.long)
 
         train_loader = DataLoader(
             TensorDataset(X_tensor[train_idx], y_tensor[train_idx]),
@@ -219,7 +238,7 @@ class BaseDeepLearningClassifier:
         return proba
 
     def save(self, model_path, tokenizer_path):
-        os.makedirs(os.path.dirname(model_path), exist_ok=True)
+        os.makedirs(os.path.dirname(model_path) or '.', exist_ok=True)
         torch.save({
             'state_dict': self.model.state_dict(),
             'model_class': self.model_class.__name__,
@@ -231,11 +250,14 @@ class BaseDeepLearningClassifier:
         joblib.dump(self.tokenizer, tokenizer_path)
 
     def load(self, model_path, tokenizer_path):
-        checkpoint = torch.load(model_path, map_location=self.device)
+        checkpoint = torch.load(model_path, map_location=self.device, weights_only=True)
+        if checkpoint['model_class'] != self.model_class.__name__:
+            raise ValueError('Checkpoint architecture does not match this model')
         self.tokenizer = joblib.load(tokenizer_path)
         self.max_words = checkpoint['max_words']
         self.max_len = checkpoint['max_len']
         self.embedding_dim = checkpoint['embedding_dim']
+        self.model_kwargs = checkpoint.get('kwargs', {})
 
         vocab_size = min(len(self.tokenizer.word2idx), self.max_words)
         self.model = self.model_class(

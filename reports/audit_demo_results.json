@@ -1,0 +1,2614 @@
+{
+  "purpose": "Smoke-test evidence only; external source provenance unverified.",
+  "run_config": {
+    "complete": true,
+    "preprocessing_version": 2,
+    "source_files_sha256": {
+      "sample_isot.csv": "623be6c89dd415abc34a15a8cf96f7f857218e7607f9d55e2e7ba9c4484b712e"
+    },
+    "raw_rows": 200,
+    "unique_rows": 20,
+    "train_rows": 16,
+    "test_rows": 4,
+    "deduplication": {
+      "initial_count": 200,
+      "final_count": 20,
+      "removed_count": 180,
+      "exact_duplicates_removed": 180,
+      "conflicting_exact_rows_quarantined": 0,
+      "conflicting_near_rows_quarantined": 0,
+      "near_duplicate_threshold": 0.88
+    },
+    "deduplication_cleaned": {
+      "initial_count": 20,
+      "final_count": 20,
+      "removed_count": 0,
+      "exact_duplicates_removed": 0,
+      "conflicting_exact_rows_quarantined": 0,
+      "conflicting_near_rows_quarantined": 0,
+      "near_duplicate_threshold": 0.88
+    },
+    "dependencies": {
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.0",
+      "joblib": "1.5.3",
+      "matplotlib": "3.10.8",
+      "seaborn": "0.13.2"
+    },
+    "python_version": "3.12.16",
+    "demo_fixture": true,
+    "train_test_overlap": {
+      "exact_overlap_test_rows": 0,
+      "near_overlap_test_rows": 0,
+      "threshold": 0.88,
+      "train_rows": 16,
+      "test_rows": 4
+    },
+    "timestamp": "2026-12-16T18:58:46.303668",
+    "random_seed": 42,
+    "sample_size": 20,
+    "strip_cues": true,
+    "preserve_negation": true,
+    "preserve_numbers": true,
+    "cv_enabled": true,
+    "cv_folds": 5,
+    "models_evaluated": [
+      "Logistic Regression",
+      "Random Forest",
+      "Gradient Boosting",
+      "Linear SVM",
+      "Ensemble (Voting)"
+    ],
+    "model_keys": [
+      "logistic_regression",
+      "random_forest",
+      "gradient_boosting",
+      "svm",
+      "ensemble"
+    ],
+    "vectorizer": {
+      "max_features": 10000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "sublinear_tf": true,
+      "min_df": 1
+    },
+    "external_overlap": {
+      "exact_overlap_test_rows": 0,
+      "near_overlap_test_rows": 0,
+      "threshold": 0.88,
+      "train_rows": 16,
+      "test_rows": 36
+    },
+    "external_sha256": "a43573a0b7664042f2b4f27604198d7d89d83db00a14c871ec9e2a18f524d35a"
+  },
+  "in_domain_metrics": {
+    "Logistic Regression": {
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "macro_f1": 0.5,
+      "weighted_f1": 0.5,
+      "true_negatives": 1,
+      "false_positives": 1,
+      "false_negatives": 1,
+      "true_positives": 1,
+      "brier_score": 0.24534590952276114,
+      "ece": 0.013340384241809028,
+      "roc_auc": 0.75,
+      "pr_auc": 0.8333333333333333,
+      "cv_accuracy_mean": 0.7,
+      "cv_accuracy_std": 0.26666666666666666,
+      "cv_precision_mean": 0.6666666666666666,
+      "cv_precision_std": 0.42163702135578396,
+      "cv_recall_mean": 0.7,
+      "cv_recall_std": 0.4,
+      "cv_f1_mean": 0.6333333333333333,
+      "cv_f1_std": 0.3711842908553348,
+      "cv_macro_f1_mean": 0.6499999999999999,
+      "cv_macro_f1_std": 0.3179797338056486,
+      "cv_roc_auc_mean": 1.0,
+      "cv_roc_auc_std": 0.0,
+      "cv_pr_auc_mean": 1.0,
+      "cv_pr_auc_std": 0.0
+    },
+    "Random Forest": {
+      "accuracy": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "macro_f1": 0.3333333333333333,
+      "weighted_f1": 0.3333333333333333,
+      "true_negatives": 2,
+      "false_positives": 0,
+      "false_negatives": 2,
+      "true_positives": 0,
+      "brier_score": 0.2527875,
+      "ece": 0.012500000000000011,
+      "roc_auc": 0.5,
+      "pr_auc": 0.75,
+      "cv_accuracy_mean": 0.3666666666666666,
+      "cv_accuracy_std": 0.06666666666666668,
+      "cv_precision_mean": 0.2333333333333333,
+      "cv_precision_std": 0.2,
+      "cv_recall_mean": 0.6,
+      "cv_recall_std": 0.48989794855663565,
+      "cv_f1_mean": 0.3333333333333333,
+      "cv_f1_std": 0.27888667551135854,
+      "cv_macro_f1_mean": 0.26666666666666666,
+      "cv_macro_f1_std": 0.03333333333333333,
+      "cv_roc_auc_mean": 0.65,
+      "cv_roc_auc_std": 0.3741657386773941,
+      "cv_pr_auc_mean": 0.7666666666666666,
+      "cv_pr_auc_std": 0.2494438257849294
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "macro_f1": 0.3333333333333333,
+      "weighted_f1": 0.3333333333333333,
+      "true_negatives": 0,
+      "false_positives": 2,
+      "false_negatives": 0,
+      "true_positives": 2,
+      "brier_score": 0.360088582847875,
+      "ece": 0.3506385731428254,
+      "roc_auc": 0.625,
+      "pr_auc": 0.5833333333333333,
+      "cv_accuracy_mean": 0.3666666666666666,
+      "cv_accuracy_std": 0.06666666666666668,
+      "cv_precision_mean": 0.13333333333333333,
+      "cv_precision_std": 0.1632993161855452,
+      "cv_recall_mean": 0.4,
+      "cv_recall_std": 0.48989794855663565,
+      "cv_f1_mean": 0.2,
+      "cv_f1_std": 0.24494897427831783,
+      "cv_macro_f1_mean": 0.26666666666666666,
+      "cv_macro_f1_std": 0.03333333333333333,
+      "cv_roc_auc_mean": 0.55,
+      "cv_roc_auc_std": 0.291547594742265,
+      "cv_pr_auc_mean": 0.5833333333333333,
+      "cv_pr_auc_std": 0.16666666666666663
+    },
+    "Linear SVM": {
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "macro_f1": 0.5,
+      "weighted_f1": 0.5,
+      "true_negatives": 1,
+      "false_positives": 1,
+      "false_negatives": 1,
+      "true_positives": 1,
+      "brier_score": 0.25354412579087143,
+      "ece": 0.42071728125220187,
+      "roc_auc": 0.75,
+      "pr_auc": 0.8333333333333333,
+      "cv_accuracy_mean": 0.6833333333333333,
+      "cv_accuracy_std": 0.21343747458109497,
+      "cv_precision_mean": 0.6666666666666666,
+      "cv_precision_std": 0.42163702135578396,
+      "cv_recall_mean": 0.6,
+      "cv_recall_std": 0.37416573867739417,
+      "cv_f1_mean": 0.5666666666666667,
+      "cv_f1_std": 0.3265986323710904,
+      "cv_macro_f1_mean": 0.61,
+      "cv_macro_f1_std": 0.26238224872205906,
+      "cv_roc_auc_mean": 1.0,
+      "cv_roc_auc_std": 0.0,
+      "cv_pr_auc_mean": 1.0,
+      "cv_pr_auc_std": 0.0
+    },
+    "Ensemble (Voting)": {
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "macro_f1": 0.3333333333333333,
+      "weighted_f1": 0.3333333333333333,
+      "true_negatives": 0,
+      "false_positives": 2,
+      "false_negatives": 0,
+      "true_positives": 2,
+      "brier_score": 0.2576920100578817,
+      "ece": 0.17829474514324156,
+      "roc_auc": 0.75,
+      "pr_auc": 0.8333333333333333
+    }
+  },
+  "in_domain_predictions": {
+    "Logistic Regression": {
+      "row_indices": [
+        6,
+        3,
+        102,
+        106
+      ],
+      "y_true": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "y_pred": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "p_fake": [
+        0.48562785487857574,
+        0.5110953995016552,
+        0.4941476878061931,
+        0.5220416801503499
+      ]
+    },
+    "Random Forest": {
+      "row_indices": [
+        6,
+        3,
+        102,
+        106
+      ],
+      "y_true": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "y_pred": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "p_fake": [
+        0.485,
+        0.495,
+        0.47,
+        0.5
+      ]
+    },
+    "Gradient Boosting": {
+      "row_indices": [
+        6,
+        3,
+        102,
+        106
+      ],
+      "y_true": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "y_pred": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "p_fake": [
+        0.7818740734349116,
+        0.8897469998503373,
+        0.8411862194357155,
+        0.8897469998503373
+      ]
+    },
+    "Linear SVM": {
+      "row_indices": [
+        6,
+        3,
+        102,
+        106
+      ],
+      "y_true": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "y_pred": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "p_fake": [
+        0.15027997409437935,
+        0.6832358396412633,
+        0.28889648084147795,
+        0.8617502078853572
+      ]
+    },
+    "Ensemble (Voting)": {
+      "row_indices": [
+        6,
+        3,
+        102,
+        106
+      ],
+      "y_true": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "y_pred": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "p_fake": [
+        0.5841673094378291,
+        0.6319474664506641,
+        0.6017779690806362,
+        0.6372628933335625
+      ]
+    }
+  },
+  "external": {
+    "Logistic Regression": {
+      "metrics": {
+        "accuracy": 0.6944444444444444,
+        "precision": 0.7692307692307693,
+        "recall": 0.5555555555555556,
+        "f1": 0.6451612903225806,
+        "macro_f1": 0.6884343036978757,
+        "weighted_f1": 0.6884343036978756,
+        "true_negatives": 15,
+        "false_positives": 3,
+        "false_negatives": 8,
+        "true_positives": 10,
+        "brier_score": 0.2405505471704199,
+        "ece": 0.1774115186621245,
+        "roc_auc": 0.7824074074074074,
+        "pr_auc": 0.8209669502260662,
+        "confidence_intervals": {
+          "accuracy_wilson_95ci": [
+            0.5314,
+            0.82
+          ],
+          "macro_f1_bootstrap_95ci": [
+            0.5274,
+            0.8313
+          ],
+          "sample_size": 36,
+          "correct_predictions": 25
+        }
+      },
+      "source_breakdown": {
+        "Associated Press": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 6,
+          "predicted_fake": 0,
+          "correct_count": 3,
+          "accuracy": 0.5,
+          "wilson_95ci": [
+            0.1876,
+            0.8124
+          ],
+          "macro_f1": 0.3333
+        },
+        "BBC News": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 3,
+          "predicted_fake": 3,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.6667
+        },
+        "Major Investigative Outlets": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 3,
+          "predicted_fake": 3,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.6667
+        },
+        "PolitiFact Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 4,
+          "predicted_fake": 2,
+          "correct_count": 5,
+          "accuracy": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ],
+          "macro_f1": 0.8286
+        },
+        "Reuters": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 4,
+          "predicted_fake": 2,
+          "correct_count": 5,
+          "accuracy": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ],
+          "macro_f1": 0.8286
+        },
+        "Snopes Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 3,
+          "predicted_fake": 3,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.6667
+        }
+      },
+      "publisher_category_breakdown": {
+        "Broadcast Media": {
+          "sample_size": 6,
+          "accuracy": 0.6666666666666666
+        },
+        "Fact-Checking Organization": {
+          "sample_size": 12,
+          "accuracy": 0.75
+        },
+        "Investigative Media": {
+          "sample_size": 6,
+          "accuracy": 0.6666666666666666
+        },
+        "Wire Service": {
+          "sample_size": 12,
+          "accuracy": 0.6666666666666666
+        }
+      },
+      "predictions": [
+        {
+          "id": "AP-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.499022153933539
+        },
+        {
+          "id": "AP-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4733085794551402
+        },
+        {
+          "id": "AP-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4817801713884914
+        },
+        {
+          "id": "AP-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.4989072462208124
+        },
+        {
+          "id": "AP-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.4874666506178482
+        },
+        {
+          "id": "AP-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.4544962391511411
+        },
+        {
+          "id": "BBC-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4643738276088965
+        },
+        {
+          "id": "BBC-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.5076579016623213
+        },
+        {
+          "id": "BBC-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4857700807120609
+        },
+        {
+          "id": "BBC-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.510490890675224
+        },
+        {
+          "id": "BBC-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5076579016623213
+        },
+        {
+          "id": "BBC-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.4799239558860274
+        },
+        {
+          "id": "REU-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4547105217317391
+        },
+        {
+          "id": "REU-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4622560621356088
+        },
+        {
+          "id": "REU-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.47429746391334726
+        },
+        {
+          "id": "REU-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5245587372607361
+        },
+        {
+          "id": "REU-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5247054948622673
+        },
+        {
+          "id": "REU-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.4989863679875915
+        },
+        {
+          "id": "POL-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4734534130185518
+        },
+        {
+          "id": "POL-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4880247900349474
+        },
+        {
+          "id": "POL-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.47038205935132227
+        },
+        {
+          "id": "POL-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5065878797249551
+        },
+        {
+          "id": "POL-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.4747572710537809
+        },
+        {
+          "id": "POL-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.502594135579035
+        },
+        {
+          "id": "SNO-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.499022153933539
+        },
+        {
+          "id": "SNO-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.500845476927885
+        },
+        {
+          "id": "SNO-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4723221049043999
+        },
+        {
+          "id": "SNO-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5251843026738482
+        },
+        {
+          "id": "SNO-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5018374563602317
+        },
+        {
+          "id": "SNO-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.4922896140628421
+        },
+        {
+          "id": "INV-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4855232221290479
+        },
+        {
+          "id": "INV-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.49837845504401007
+        },
+        {
+          "id": "INV-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.5006534354794425
+        },
+        {
+          "id": "INV-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.49482717866225995
+        },
+        {
+          "id": "INV-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.509281899301479
+        },
+        {
+          "id": "INV-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5554093989307173
+        }
+      ]
+    },
+    "Random Forest": {
+      "metrics": {
+        "accuracy": 0.6944444444444444,
+        "precision": 0.8888888888888888,
+        "recall": 0.4444444444444444,
+        "f1": 0.5925925925925926,
+        "macro_f1": 0.674074074074074,
+        "weighted_f1": 0.674074074074074,
+        "true_negatives": 17,
+        "false_positives": 1,
+        "false_negatives": 10,
+        "true_positives": 8,
+        "brier_score": 0.23690555555555554,
+        "ece": 0.16972222222222214,
+        "roc_auc": 0.8148148148148147,
+        "pr_auc": 0.8295747462414129,
+        "confidence_intervals": {
+          "accuracy_wilson_95ci": [
+            0.5314,
+            0.82
+          ],
+          "macro_f1_bootstrap_95ci": [
+            0.5184,
+            0.8125
+          ],
+          "sample_size": 36,
+          "correct_predictions": 25
+        }
+      },
+      "source_breakdown": {
+        "Associated Press": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 3,
+          "predicted_fake": 3,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.6667
+        },
+        "BBC News": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 5,
+          "predicted_fake": 1,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.625
+        },
+        "Major Investigative Outlets": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 4,
+          "predicted_fake": 2,
+          "correct_count": 5,
+          "accuracy": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ],
+          "macro_f1": 0.8286
+        },
+        "PolitiFact Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 6,
+          "predicted_fake": 0,
+          "correct_count": 3,
+          "accuracy": 0.5,
+          "wilson_95ci": [
+            0.1876,
+            0.8124
+          ],
+          "macro_f1": 0.3333
+        },
+        "Reuters": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 4,
+          "predicted_fake": 2,
+          "correct_count": 5,
+          "accuracy": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ],
+          "macro_f1": 0.8286
+        },
+        "Snopes Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 5,
+          "predicted_fake": 1,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.625
+        }
+      },
+      "publisher_category_breakdown": {
+        "Broadcast Media": {
+          "sample_size": 6,
+          "accuracy": 0.6666666666666666
+        },
+        "Fact-Checking Organization": {
+          "sample_size": 12,
+          "accuracy": 0.5833333333333334
+        },
+        "Investigative Media": {
+          "sample_size": 6,
+          "accuracy": 0.8333333333333334
+        },
+        "Wire Service": {
+          "sample_size": 12,
+          "accuracy": 0.75
+        }
+      },
+      "predictions": [
+        {
+          "id": "AP-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.49
+        },
+        {
+          "id": "AP-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.46
+        },
+        {
+          "id": "AP-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.505
+        },
+        {
+          "id": "AP-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.505
+        },
+        {
+          "id": "AP-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.515
+        },
+        {
+          "id": "AP-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.42
+        },
+        {
+          "id": "BBC-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.45
+        },
+        {
+          "id": "BBC-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.485
+        },
+        {
+          "id": "BBC-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.48
+        },
+        {
+          "id": "BBC-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.535
+        },
+        {
+          "id": "BBC-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.495
+        },
+        {
+          "id": "BBC-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.48
+        },
+        {
+          "id": "REU-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.44
+        },
+        {
+          "id": "REU-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.46
+        },
+        {
+          "id": "REU-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.44
+        },
+        {
+          "id": "REU-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.525
+        },
+        {
+          "id": "REU-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.505
+        },
+        {
+          "id": "REU-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.485
+        },
+        {
+          "id": "POL-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.45
+        },
+        {
+          "id": "POL-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.475
+        },
+        {
+          "id": "POL-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.46
+        },
+        {
+          "id": "POL-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.48
+        },
+        {
+          "id": "POL-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.49
+        },
+        {
+          "id": "POL-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.475
+        },
+        {
+          "id": "SNO-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.49
+        },
+        {
+          "id": "SNO-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.5
+        },
+        {
+          "id": "SNO-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.47
+        },
+        {
+          "id": "SNO-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.505
+        },
+        {
+          "id": "SNO-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.5
+        },
+        {
+          "id": "SNO-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.495
+        },
+        {
+          "id": "INV-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.455
+        },
+        {
+          "id": "INV-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.485
+        },
+        {
+          "id": "INV-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.49
+        },
+        {
+          "id": "INV-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.495
+        },
+        {
+          "id": "INV-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.51
+        },
+        {
+          "id": "INV-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.58
+        }
+      ]
+    },
+    "Gradient Boosting": {
+      "metrics": {
+        "accuracy": 0.4444444444444444,
+        "precision": 0.46153846153846156,
+        "recall": 0.6666666666666666,
+        "f1": 0.5454545454545454,
+        "macro_f1": 0.41558441558441556,
+        "weighted_f1": 0.4155844155844155,
+        "true_negatives": 4,
+        "false_positives": 14,
+        "false_negatives": 6,
+        "true_positives": 12,
+        "brier_score": 0.4248991511394047,
+        "ece": 0.4672743538779663,
+        "roc_auc": 0.6496913580246912,
+        "pr_auc": 0.7232874138683062,
+        "confidence_intervals": {
+          "accuracy_wilson_95ci": [
+            0.2954,
+            0.6042
+          ],
+          "macro_f1_bootstrap_95ci": [
+            0.2593,
+            0.5751
+          ],
+          "sample_size": 36,
+          "correct_predictions": 16
+        }
+      },
+      "source_breakdown": {
+        "Associated Press": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 2,
+          "predicted_fake": 4,
+          "correct_count": 1,
+          "accuracy": 0.1667,
+          "wilson_95ci": [
+            0.0301,
+            0.5635
+          ],
+          "macro_f1": 0.1429
+        },
+        "BBC News": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 1,
+          "predicted_fake": 5,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.625
+        },
+        "Major Investigative Outlets": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 1,
+          "predicted_fake": 5,
+          "correct_count": 2,
+          "accuracy": 0.3333,
+          "wilson_95ci": [
+            0.0968,
+            0.7
+          ],
+          "macro_f1": 0.25
+        },
+        "PolitiFact Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 5,
+          "predicted_fake": 1,
+          "correct_count": 2,
+          "accuracy": 0.3333,
+          "wilson_95ci": [
+            0.0968,
+            0.7
+          ],
+          "macro_f1": 0.25
+        },
+        "Reuters": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 1,
+          "predicted_fake": 5,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.625
+        },
+        "Snopes Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 0,
+          "predicted_fake": 6,
+          "correct_count": 3,
+          "accuracy": 0.5,
+          "wilson_95ci": [
+            0.1876,
+            0.8124
+          ],
+          "macro_f1": 0.3333
+        }
+      },
+      "publisher_category_breakdown": {
+        "Broadcast Media": {
+          "sample_size": 6,
+          "accuracy": 0.6666666666666666
+        },
+        "Fact-Checking Organization": {
+          "sample_size": 12,
+          "accuracy": 0.4166666666666667
+        },
+        "Investigative Media": {
+          "sample_size": 6,
+          "accuracy": 0.3333333333333333
+        },
+        "Wire Service": {
+          "sample_size": 12,
+          "accuracy": 0.4166666666666667
+        }
+      },
+      "predictions": [
+        {
+          "id": "AP-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "AP-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8685447024569704
+        },
+        {
+          "id": "AP-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8684448373485381
+        },
+        {
+          "id": "AP-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.11025300015306114
+        },
+        {
+          "id": "AP-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9999995495285314
+        },
+        {
+          "id": "AP-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.38013744190508897
+        },
+        {
+          "id": "BBC-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.0010994893572370545
+        },
+        {
+          "id": "BBC-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8683200587276381
+        },
+        {
+          "id": "BBC-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "BBC-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9998971757711117
+        },
+        {
+          "id": "BBC-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9078917834580591
+        },
+        {
+          "id": "BBC-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "REU-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8411862194357155
+        },
+        {
+          "id": "REU-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.7128064671790802
+        },
+        {
+          "id": "REU-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.021487757883678803
+        },
+        {
+          "id": "REU-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9972686055678639
+        },
+        {
+          "id": "REU-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9080740528778019
+        },
+        {
+          "id": "REU-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.8411862194357155
+        },
+        {
+          "id": "POL-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8435501627776415
+        },
+        {
+          "id": "POL-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.058067147403156744
+        },
+        {
+          "id": "POL-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.058067147403156744
+        },
+        {
+          "id": "POL-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.08422080371397452
+        },
+        {
+          "id": "POL-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.01581593863473573
+        },
+        {
+          "id": "POL-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.07002315798005904
+        },
+        {
+          "id": "SNO-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "SNO-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "SNO-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "SNO-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "SNO-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "SNO-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "INV-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8684093739141958
+        },
+        {
+          "id": "INV-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "INV-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.8897469998503373
+        },
+        {
+          "id": "INV-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.07002331364783324
+        },
+        {
+          "id": "INV-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9954620823096112
+        },
+        {
+          "id": "INV-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9999998524274585
+        }
+      ]
+    },
+    "Linear SVM": {
+      "metrics": {
+        "accuracy": 0.7777777777777778,
+        "precision": 0.8571428571428571,
+        "recall": 0.6666666666666666,
+        "f1": 0.75,
+        "macro_f1": 0.775,
+        "weighted_f1": 0.7749999999999999,
+        "true_negatives": 16,
+        "false_positives": 2,
+        "false_negatives": 6,
+        "true_positives": 12,
+        "brier_score": 0.1937054895521021,
+        "ece": 0.2363681382039723,
+        "roc_auc": 0.7854938271604939,
+        "pr_auc": 0.8332759318870431,
+        "confidence_intervals": {
+          "accuracy_wilson_95ci": [
+            0.6192,
+            0.8828
+          ],
+          "macro_f1_bootstrap_95ci": [
+            0.625,
+            0.9043
+          ],
+          "sample_size": 36,
+          "correct_predictions": 28
+        }
+      },
+      "source_breakdown": {
+        "Associated Press": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 5,
+          "predicted_fake": 1,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.625
+        },
+        "BBC News": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 3,
+          "predicted_fake": 3,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.6667
+        },
+        "Major Investigative Outlets": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 3,
+          "predicted_fake": 3,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.6667
+        },
+        "PolitiFact Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 4,
+          "predicted_fake": 2,
+          "correct_count": 5,
+          "accuracy": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ],
+          "macro_f1": 0.8286
+        },
+        "Reuters": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 3,
+          "predicted_fake": 3,
+          "correct_count": 6,
+          "accuracy": 1.0,
+          "wilson_95ci": [
+            0.6097,
+            1.0
+          ],
+          "macro_f1": 1.0
+        },
+        "Snopes Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 4,
+          "predicted_fake": 2,
+          "correct_count": 5,
+          "accuracy": 0.8333,
+          "wilson_95ci": [
+            0.4365,
+            0.9699
+          ],
+          "macro_f1": 0.8286
+        }
+      },
+      "publisher_category_breakdown": {
+        "Broadcast Media": {
+          "sample_size": 6,
+          "accuracy": 0.6666666666666666
+        },
+        "Fact-Checking Organization": {
+          "sample_size": 12,
+          "accuracy": 0.8333333333333334
+        },
+        "Investigative Media": {
+          "sample_size": 6,
+          "accuracy": 0.6666666666666666
+        },
+        "Wire Service": {
+          "sample_size": 12,
+          "accuracy": 0.8333333333333334
+        }
+      },
+      "predictions": [
+        {
+          "id": "AP-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4477473361334143
+        },
+        {
+          "id": "AP-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.043928092441228944
+        },
+        {
+          "id": "AP-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.19975815445096287
+        },
+        {
+          "id": "AP-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5492442044942166
+        },
+        {
+          "id": "AP-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.354479233152958
+        },
+        {
+          "id": "AP-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.000740527446750316
+        },
+        {
+          "id": "BBC-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.012584808731611705
+        },
+        {
+          "id": "BBC-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6872876548754489
+        },
+        {
+          "id": "BBC-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.15052777646198326
+        },
+        {
+          "id": "BBC-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.862156105462311
+        },
+        {
+          "id": "BBC-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6872876548754489
+        },
+        {
+          "id": "BBC-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.08306101072774394
+        },
+        {
+          "id": "REU-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.012542927274668929
+        },
+        {
+          "id": "REU-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.005970229445902724
+        },
+        {
+          "id": "REU-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.15211558172606962
+        },
+        {
+          "id": "REU-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9933463113915723
+        },
+        {
+          "id": "REU-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.8618974174797328
+        },
+        {
+          "id": "REU-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6413548044064246
+        },
+        {
+          "id": "POL-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.051825562640809016
+        },
+        {
+          "id": "POL-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.174101887415425
+        },
+        {
+          "id": "POL-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.023302522087029695
+        },
+        {
+          "id": "POL-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5856660027917613
+        },
+        {
+          "id": "POL-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.007537859941824372
+        },
+        {
+          "id": "POL-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6204151636017369
+        },
+        {
+          "id": "SNO-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4477473361334143
+        },
+        {
+          "id": "SNO-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.4483564208523895
+        },
+        {
+          "id": "SNO-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.009900662741056492
+        },
+        {
+          "id": "SNO-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.8619169769954543
+        },
+        {
+          "id": "SNO-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.5550003979299282
+        },
+        {
+          "id": "SNO-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.23526610612991591
+        },
+        {
+          "id": "INV-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.14285261261379428
+        },
+        {
+          "id": "INV-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.35823860240238875
+        },
+        {
+          "id": "INV-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.5389204655563579
+        },
+        {
+          "id": "INV-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.36767627337874015
+        },
+        {
+          "id": "INV-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6660713406023948
+        },
+        {
+          "id": "INV-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.9763352114390336
+        }
+      ]
+    },
+    "Ensemble (Voting)": {
+      "metrics": {
+        "accuracy": 0.4444444444444444,
+        "precision": 0.46153846153846156,
+        "recall": 0.6666666666666666,
+        "f1": 0.5454545454545454,
+        "macro_f1": 0.41558441558441556,
+        "weighted_f1": 0.4155844155844155,
+        "true_negatives": 4,
+        "false_positives": 14,
+        "false_negatives": 6,
+        "true_positives": 12,
+        "brier_score": 0.26429286629883775,
+        "ece": 0.20695826622414554,
+        "roc_auc": 0.6697530864197531,
+        "pr_auc": 0.7763620394300319,
+        "confidence_intervals": {
+          "accuracy_wilson_95ci": [
+            0.2954,
+            0.6042
+          ],
+          "macro_f1_bootstrap_95ci": [
+            0.2593,
+            0.5751
+          ],
+          "sample_size": 36,
+          "correct_predictions": 16
+        }
+      },
+      "source_breakdown": {
+        "Associated Press": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 2,
+          "predicted_fake": 4,
+          "correct_count": 1,
+          "accuracy": 0.1667,
+          "wilson_95ci": [
+            0.0301,
+            0.5635
+          ],
+          "macro_f1": 0.1429
+        },
+        "BBC News": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 1,
+          "predicted_fake": 5,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.625
+        },
+        "Major Investigative Outlets": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 1,
+          "predicted_fake": 5,
+          "correct_count": 2,
+          "accuracy": 0.3333,
+          "wilson_95ci": [
+            0.0968,
+            0.7
+          ],
+          "macro_f1": 0.25
+        },
+        "PolitiFact Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 5,
+          "predicted_fake": 1,
+          "correct_count": 2,
+          "accuracy": 0.3333,
+          "wilson_95ci": [
+            0.0968,
+            0.7
+          ],
+          "macro_f1": 0.25
+        },
+        "Reuters": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 1,
+          "predicted_fake": 5,
+          "correct_count": 4,
+          "accuracy": 0.6667,
+          "wilson_95ci": [
+            0.3,
+            0.9032
+          ],
+          "macro_f1": 0.625
+        },
+        "Snopes Verified": {
+          "sample_size": 6,
+          "real_count": 3,
+          "fake_count": 3,
+          "predicted_real": 0,
+          "predicted_fake": 6,
+          "correct_count": 3,
+          "accuracy": 0.5,
+          "wilson_95ci": [
+            0.1876,
+            0.8124
+          ],
+          "macro_f1": 0.3333
+        }
+      },
+      "publisher_category_breakdown": {
+        "Broadcast Media": {
+          "sample_size": 6,
+          "accuracy": 0.6666666666666666
+        },
+        "Fact-Checking Organization": {
+          "sample_size": 12,
+          "accuracy": 0.4166666666666667
+        },
+        "Investigative Media": {
+          "sample_size": 6,
+          "accuracy": 0.3333333333333333
+        },
+        "Wire Service": {
+          "sample_size": 12,
+          "accuracy": 0.4166666666666667
+        }
+      },
+      "predictions": [
+        {
+          "id": "AP-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6262563845946255
+        },
+        {
+          "id": "AP-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6006177606373702
+        },
+        {
+          "id": "AP-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6184083362456765
+        },
+        {
+          "id": "AP-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.3713867487912912
+        },
+        {
+          "id": "AP-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6674887333821266
+        },
+        {
+          "id": "AP-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.4182112270187433
+        },
+        {
+          "id": "BBC-R-01",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.3051577723220445
+        },
+        {
+          "id": "BBC-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6203259867966531
+        },
+        {
+          "id": "BBC-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6185056935207994
+        },
+        {
+          "id": "BBC-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6817960221487785
+        },
+        {
+          "id": "BBC-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6368498950401268
+        },
+        {
+          "id": "BBC-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6165569852454549
+        },
+        {
+          "id": "REU-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.5786322470558182
+        },
+        {
+          "id": "REU-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.5450208431048963
+        },
+        {
+          "id": "REU-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.31192840726567533
+        },
+        {
+          "id": "REU-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6822757809428667
+        },
+        {
+          "id": "REU-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6459265159133564
+        },
+        {
+          "id": "REU-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6083908624744357
+        },
+        {
+          "id": "POL-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.5890011919320645
+        },
+        {
+          "id": "POL-R-02",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.34036397914603467
+        },
+        {
+          "id": "POL-R-03",
+          "label": 0,
+          "prediction": 0,
+          "p_fake": 0.3294830689181597
+        },
+        {
+          "id": "POL-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.35693622781297657
+        },
+        {
+          "id": "POL-F-02",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.32685773656283884
+        },
+        {
+          "id": "POL-F-03",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.349205764519698
+        },
+        {
+          "id": "SNO-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6262563845946255
+        },
+        {
+          "id": "SNO-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6301974922594075
+        },
+        {
+          "id": "SNO-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6106897015849124
+        },
+        {
+          "id": "SNO-F-01",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6399771008413951
+        },
+        {
+          "id": "SNO-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6305281520701896
+        },
+        {
+          "id": "SNO-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6256788713043931
+        },
+        {
+          "id": "INV-R-01",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6029775320144145
+        },
+        {
+          "id": "INV-R-02",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6243751516314492
+        },
+        {
+          "id": "INV-R-03",
+          "label": 0,
+          "prediction": 1,
+          "p_fake": 0.6268001451099267
+        },
+        {
+          "id": "INV-F-01",
+          "label": 1,
+          "prediction": 0,
+          "p_fake": 0.3532834974366977
+        },
+        {
+          "id": "INV-F-02",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.6715813272036968
+        },
+        {
+          "id": "INV-F-03",
+          "label": 1,
+          "prediction": 1,
+          "p_fake": 0.7118030837860586
+        }
+      ]
+    },
+    "satire_diagnostic_stress_test": {
+      "Logistic Regression": {
+        "sample_size": 4,
+        "predicted_real_count": 3,
+        "predicted_real_pct": 0.75,
+        "predicted_fake_count": 1,
+        "predicted_fake_pct": 0.25
+      },
+      "Random Forest": {
+        "sample_size": 4,
+        "predicted_real_count": 3,
+        "predicted_real_pct": 0.75,
+        "predicted_fake_count": 1,
+        "predicted_fake_pct": 0.25
+      },
+      "Gradient Boosting": {
+        "sample_size": 4,
+        "predicted_real_count": 2,
+        "predicted_real_pct": 0.5,
+        "predicted_fake_count": 2,
+        "predicted_fake_pct": 0.5
+      },
+      "Linear SVM": {
+        "sample_size": 4,
+        "predicted_real_count": 3,
+        "predicted_real_pct": 0.75,
+        "predicted_fake_count": 1,
+        "predicted_fake_pct": 0.25
+      },
+      "Ensemble (Voting)": {
+        "sample_size": 4,
+        "predicted_real_count": 2,
+        "predicted_real_pct": 0.5,
+        "predicted_fake_count": 2,
+        "predicted_fake_pct": 0.5
+      }
+    },
+    "_metadata": {
+      "overlap": {
+        "exact_overlap_test_rows": 0,
+        "near_overlap_test_rows": 0,
+        "threshold": 0.88,
+        "train_rows": 16,
+        "test_rows": 36
+      },
+      "dataset_sha256": "a43573a0b7664042f2b4f27604198d7d89d83db00a14c871ec9e2a18f524d35a",
+      "sample_size": 36,
+      "status": "exploratory; provenance not independently verified"
+    }
+  },
+  "lopo": {
+    "total_articles": 36,
+    "unique_publishers_count": 6,
+    "publishers_evaluated": [
+      "Associated Press",
+      "BBC News",
+      "Major Investigative Outlets",
+      "PolitiFact Verified",
+      "Reuters",
+      "Snopes Verified"
+    ],
+    "standard_random_split_cv": {
+      "mean_accuracy": 0.75,
+      "mean_macro_f1": 0.7483,
+      "folds": 5
+    },
+    "publisher_held_out_lopo_cv": {
+      "overall_accuracy": 0.7778,
+      "overall_macro_f1": 0.7771,
+      "generalization_drop_due_to_held_out_publisher": -0.0278
+    },
+    "per_held_out_publisher_results": [
+      {
+        "held_out_publisher": "Associated Press",
+        "test_sample_size": 6,
+        "real_count": 3,
+        "fake_count": 3,
+        "held_out_accuracy": 0.8333,
+        "held_out_macro_f1": 0.8286
+      },
+      {
+        "held_out_publisher": "BBC News",
+        "test_sample_size": 6,
+        "real_count": 3,
+        "fake_count": 3,
+        "held_out_accuracy": 0.5,
+        "held_out_macro_f1": 0.4857
+      },
+      {
+        "held_out_publisher": "Major Investigative Outlets",
+        "test_sample_size": 6,
+        "real_count": 3,
+        "fake_count": 3,
+        "held_out_accuracy": 0.8333,
+        "held_out_macro_f1": 0.8286
+      },
+      {
+        "held_out_publisher": "PolitiFact Verified",
+        "test_sample_size": 6,
+        "real_count": 3,
+        "fake_count": 3,
+        "held_out_accuracy": 0.8333,
+        "held_out_macro_f1": 0.8286
+      },
+      {
+        "held_out_publisher": "Reuters",
+        "test_sample_size": 6,
+        "real_count": 3,
+        "fake_count": 3,
+        "held_out_accuracy": 0.6667,
+        "held_out_macro_f1": 0.6667
+      },
+      {
+        "held_out_publisher": "Snopes Verified",
+        "test_sample_size": 6,
+        "real_count": 3,
+        "fake_count": 3,
+        "held_out_accuracy": 1.0,
+        "held_out_macro_f1": 1.0
+      }
+    ],
+    "out_of_fold_predictions": [
+      {
+        "id": "AP-R-01",
+        "group": "Associated Press",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "AP-R-02",
+        "group": "Associated Press",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "AP-R-03",
+        "group": "Associated Press",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "AP-F-01",
+        "group": "Associated Press",
+        "label": 1,
+        "prediction": 0
+      },
+      {
+        "id": "AP-F-02",
+        "group": "Associated Press",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "AP-F-03",
+        "group": "Associated Press",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "BBC-R-01",
+        "group": "BBC News",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "BBC-R-02",
+        "group": "BBC News",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "BBC-R-03",
+        "group": "BBC News",
+        "label": 0,
+        "prediction": 1
+      },
+      {
+        "id": "BBC-F-01",
+        "group": "BBC News",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "BBC-F-02",
+        "group": "BBC News",
+        "label": 1,
+        "prediction": 0
+      },
+      {
+        "id": "BBC-F-03",
+        "group": "BBC News",
+        "label": 1,
+        "prediction": 0
+      },
+      {
+        "id": "INV-R-01",
+        "group": "Major Investigative Outlets",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "INV-R-02",
+        "group": "Major Investigative Outlets",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "INV-R-03",
+        "group": "Major Investigative Outlets",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "INV-F-01",
+        "group": "Major Investigative Outlets",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "INV-F-02",
+        "group": "Major Investigative Outlets",
+        "label": 1,
+        "prediction": 0
+      },
+      {
+        "id": "INV-F-03",
+        "group": "Major Investigative Outlets",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "POL-R-01",
+        "group": "PolitiFact Verified",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "POL-R-02",
+        "group": "PolitiFact Verified",
+        "label": 0,
+        "prediction": 1
+      },
+      {
+        "id": "POL-R-03",
+        "group": "PolitiFact Verified",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "POL-F-01",
+        "group": "PolitiFact Verified",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "POL-F-02",
+        "group": "PolitiFact Verified",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "POL-F-03",
+        "group": "PolitiFact Verified",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "REU-R-01",
+        "group": "Reuters",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "REU-R-02",
+        "group": "Reuters",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "REU-R-03",
+        "group": "Reuters",
+        "label": 0,
+        "prediction": 1
+      },
+      {
+        "id": "REU-F-01",
+        "group": "Reuters",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "REU-F-02",
+        "group": "Reuters",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "REU-F-03",
+        "group": "Reuters",
+        "label": 1,
+        "prediction": 0
+      },
+      {
+        "id": "SNO-R-01",
+        "group": "Snopes Verified",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "SNO-R-02",
+        "group": "Snopes Verified",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "SNO-R-03",
+        "group": "Snopes Verified",
+        "label": 0,
+        "prediction": 0
+      },
+      {
+        "id": "SNO-F-01",
+        "group": "Snopes Verified",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "SNO-F-02",
+        "group": "Snopes Verified",
+        "label": 1,
+        "prediction": 1
+      },
+      {
+        "id": "SNO-F-03",
+        "group": "Snopes Verified",
+        "label": 1,
+        "prediction": 1
+      }
+    ],
+    "interpretation": "Group cross-validation on the supplied dataset; not an independent ISOT-trained test.",
+    "dataset_sha256": "a43573a0b7664042f2b4f27604198d7d89d83db00a14c871ec9e2a18f524d35a"
+  },
+  "dataset_audit": {
+    "cues_audit": {
+      "total_articles": 200,
+      "real_count": 100,
+      "fake_count": 100,
+      "real_with_exact_dateline": {
+        "count": 100,
+        "percentage": 100.0
+      },
+      "real_with_reuters_word": {
+        "count": 100,
+        "percentage": 100.0
+      },
+      "fake_with_exact_dateline": {
+        "count": 0,
+        "percentage": 0.0
+      },
+      "fake_with_reuters_word": {
+        "count": 0,
+        "percentage": 0.0
+      },
+      "heuristic_contingency_table": {
+        "true_real_predicted_real (TP)": 100,
+        "true_real_predicted_fake (FN)": 0,
+        "true_fake_predicted_real (FP)": 0,
+        "true_fake_predicted_fake (TN)": 100
+      },
+      "heuristic_accuracy": 1.0,
+      "heuristic_sensitivity_real": 1.0,
+      "heuristic_specificity_fake": 1.0
+    },
+    "duplicate_audit": {
+      "total_rows": 200,
+      "exact_duplicates_count": 180,
+      "exact_duplicate_rate": 90.0,
+      "cross_label_contradiction_count": 0,
+      "near_duplicate_pairs_found": 900,
+      "near_duplicate_threshold": 0.88,
+      "similarity_method": "fixed hashed unigrams/bigrams cosine",
+      "sample_near_duplicate_pairs": [
+        {
+          "index_1": 0,
+          "index_2": 90,
+          "similarity": 1.0,
+          "same_label": true,
+          "label_1": 0,
+          "label_2": 0
+        },
+        {
+          "index_1": 0,
+          "index_2": 80,
+          "similarity": 1.0,
+          "same_label": true,
+          "label_1": 0,
+          "label_2": 0
+        },
+        {
+          "index_1": 0,
+          "index_2": 70,
+          "similarity": 1.0,
+          "same_label": true,
+          "label_1": 0,
+          "label_2": 0
+        },
+        {
+          "index_1": 0,
+          "index_2": 60,
+          "similarity": 1.0,
+          "same_label": true,
+          "label_1": 0,
+          "label_2": 0
+        },
+        {
+          "index_1": 0,
+          "index_2": 50,
+          "similarity": 1.0,
+          "same_label": true,
+          "label_1": 0,
+          "label_2": 0
+        }
+      ]
+    }
+  },
+  "leakage": {
+    "leakage_stats": {
+      "total_articles": 200,
+      "real_count": 100,
+      "fake_count": 100,
+      "real_with_reuters_pct": 100.0,
+      "fake_with_reuters_pct": 0.0,
+      "real_with_dateline_pct": 100.0,
+      "fake_with_dateline_pct": 0.0
+    },
+    "heuristic_baseline": {
+      "cue": "reuters",
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "macro_f1": 1.0,
+      "confusion_matrix": [
+        [
+          100,
+          0
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    "ablation_study": {
+      "model_a_raw_trained": {
+        "eval_on_in_domain_raw": {
+          "accuracy": 0.75,
+          "macro_f1": 0.7333,
+          "f1": 0.6667
+        },
+        "eval_on_in_domain_stripped": {
+          "accuracy": 0.5,
+          "macro_f1": 0.5,
+          "f1": 0.5
+        },
+        "eval_on_external": {
+          "accuracy": 0.6944,
+          "macro_f1": 0.6942,
+          "f1": 0.6857
+        }
+      },
+      "model_b_stripped_trained": {
+        "eval_on_in_domain_raw": {
+          "accuracy": 0.5,
+          "macro_f1": 0.5,
+          "f1": 0.5
+        },
+        "eval_on_in_domain_stripped": {
+          "accuracy": 0.5,
+          "macro_f1": 0.5,
+          "f1": 0.5
+        },
+        "eval_on_external": {
+          "accuracy": 0.6944,
+          "macro_f1": 0.6884,
+          "f1": 0.6452
+        }
+      }
+    }
+  },
+  "verification": {
+    "new_regression_tests_passed": 14,
+    "full_pytest_torch_shap_streamlit": "not run; dependencies unavailable"
+  }
+}

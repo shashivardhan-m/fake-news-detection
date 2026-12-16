@@ -36,3 +36,8 @@ Fake*.csv
 !data/external_benchmark.csv
 !data/satire_benchmark.csv
 
+
+# Licensed/raw research data, generated research outputs and model caches
+data/research/
+research_runs/
+.hf_cache/

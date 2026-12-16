@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 from sklearn.calibration import calibration_curve
+from sklearn.base import clone
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
@@ -39,7 +40,7 @@ class ModelEvaluator:
             'precision': float(precision_score(self.y_true, self.y_pred, zero_division=0)),
             'recall': float(recall_score(self.y_true, self.y_pred, zero_division=0)),
             'f1': float(f1_score(self.y_true, self.y_pred, zero_division=0)),
-            'macro_f1': float(f1_score(self.y_true, self.y_pred, average='macro', zero_division=0)),
+            'macro_f1': float(f1_score(self.y_true, self.y_pred, average='macro', labels=[0, 1], zero_division=0)),
             'weighted_f1': float(f1_score(self.y_true, self.y_pred, average='weighted', zero_division=0)),
         }
 
@@ -50,6 +51,9 @@ class ModelEvaluator:
             metrics['false_negatives'] = int(cm[1, 0])
             metrics['true_positives'] = int(cm[1, 1])
 
+        if self.y_proba is not None:
+            metrics['brier_score'] = float(brier_score_loss(self.y_true, self.y_proba, pos_label=1))
+            metrics['ece'] = float(self.calculate_ece())
         if self.y_proba is not None and len(np.unique(self.y_true)) > 1:
             try:
                 metrics['roc_auc'] = float(roc_auc_score(self.y_true, self.y_proba))
@@ -59,17 +63,11 @@ class ModelEvaluator:
                 metrics['pr_auc'] = float(average_precision_score(self.y_true, self.y_proba))
             except Exception:
                 pass
-            try:
-                metrics['brier_score'] = float(brier_score_loss(self.y_true, self.y_proba))
-            except Exception:
-                pass
-
-            metrics['ece'] = float(self.calculate_ece())
 
         return metrics
 
     def get_confusion_matrix(self):
-        return confusion_matrix(self.y_true, self.y_pred)
+        return confusion_matrix(self.y_true, self.y_pred, labels=[0, 1])
 
     def get_classification_report(self):
         return classification_report(self.y_true, self.y_pred, zero_division=0, output_dict=False)
@@ -87,7 +85,7 @@ class ModelEvaluator:
         n_samples = len(self.y_true)
 
         for bin_lower, bin_upper in zip(bin_lowers, bin_uppers):
-            in_bin = (self.y_proba > bin_lower) & (self.y_proba <= bin_upper)
+            in_bin = ((self.y_proba >= bin_lower) if bin_lower == 0 else (self.y_proba > bin_lower)) & (self.y_proba <= bin_upper)
             prop_in_bin = np.mean(in_bin)
             if prop_in_bin > 0:
                 accuracy_in_bin = np.mean(self.y_true[in_bin])
@@ -142,6 +140,11 @@ class ModelEvaluator:
         Runs Stratified K-Fold or Repeated Stratified K-Fold CV,
         reporting both mean and standard deviation for all primary metrics.
         """
+        X = np.asarray(X) if not hasattr(X, 'shape') else X
+        y = np.asarray(y)
+        cv = min(cv, int(np.unique(y, return_counts=True)[1].min()))
+        if cv < 2:
+            raise ValueError("Cross-validation needs at least two examples of each class")
         if n_repeats > 1:
             splitter = RepeatedStratifiedKFold(n_splits=cv, n_repeats=n_repeats, random_state=random_state)
         else:
@@ -153,17 +156,18 @@ class ModelEvaluator:
             X_tr, X_val = X[train_idx], X[val_idx]
             y_tr, y_val = y[train_idx], y[val_idx]
 
-            model.fit(X_tr, y_tr)
-            y_pred = model.predict(X_val)
+            fold_model = clone(model)
+            fold_model.fit(X_tr, y_tr)
+            y_pred = fold_model.predict(X_val)
 
             accs.append(accuracy_score(y_val, y_pred))
             precs.append(precision_score(y_val, y_pred, zero_division=0))
             recs.append(recall_score(y_val, y_pred, zero_division=0))
             f1s.append(f1_score(y_val, y_pred, zero_division=0))
-            macro_f1s.append(f1_score(y_val, y_pred, average='macro', zero_division=0))
+            macro_f1s.append(f1_score(y_val, y_pred, average='macro', labels=[0, 1], zero_division=0))
 
-            if hasattr(model, 'predict_proba'):
-                proba = model.predict_proba(X_val)[:, 1]
+            if hasattr(fold_model, 'predict_proba'):
+                proba = fold_model.predict_proba(X_val)[:, 1]
                 try:
                     roc_aucs.append(roc_auc_score(y_val, proba))
                 except Exception:

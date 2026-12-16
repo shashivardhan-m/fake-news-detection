@@ -11,6 +11,8 @@ from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_sc
 from sklearn.model_selection import train_test_split
 
 from feature_extraction import FeatureExtractor
+from data_utils import validate_frame, article_text
+from dataset_audit import clean_and_deduplicate_dataset
 from preprocessing import TextPreprocessor, strip_publisher_artifacts
 
 
@@ -88,6 +90,8 @@ def run_leakage_ablation_study(train_df, external_df=None, test_size=0.2, random
     preprocessor_stripped = TextPreprocessor(preserve_negation=True, preserve_numbers=True, strip_publisher_cues=True)
 
     # Prepare texts
+    train_df, _ = clean_and_deduplicate_dataset(train_df)
+    validate_frame(train_df)
     raw_texts = train_df['text'].astype(str)
     labels = train_df['label'].values
 
@@ -100,7 +104,7 @@ def run_leakage_ablation_study(train_df, external_df=None, test_size=0.2, random
     X_test_raw_clean = [preprocessor_raw.preprocess(t) for t in test_raw]
     X_test_stripped_clean = [preprocessor_stripped.preprocess(t) for t in test_raw]
 
-    vec_a = FeatureExtractor(max_features=5000)
+    vec_a = FeatureExtractor(max_features=5000, min_df=1)
     X_tr_a = vec_a.fit_transform(X_train_raw_clean)
     X_te_a_raw = vec_a.transform(X_test_raw_clean)
     X_te_a_stripped = vec_a.transform(X_test_stripped_clean)
@@ -111,7 +115,7 @@ def run_leakage_ablation_study(train_df, external_df=None, test_size=0.2, random
     # Model B: Trained on stripped text
     X_train_stripped_clean = [preprocessor_stripped.preprocess(t) for t in train_raw]
 
-    vec_b = FeatureExtractor(max_features=5000)
+    vec_b = FeatureExtractor(max_features=5000, min_df=1)
     X_tr_b = vec_b.fit_transform(X_train_stripped_clean)
     X_te_b_raw = vec_b.transform(X_test_raw_clean)
     X_te_b_stripped = vec_b.transform(X_test_stripped_clean)
@@ -209,7 +213,7 @@ def main():
     os.makedirs(models_dir, exist_ok=True)
 
     # Load dataset
-    if args.dataset and os.path.exists(args.dataset):
+    if args.dataset:
         df = pd.read_csv(args.dataset)
     else:
         true_path = os.path.join(project_dir, 'True.csv')
@@ -220,13 +224,15 @@ def main():
             t_df['label'] = 0
             f_df['label'] = 1
             df = pd.concat([t_df, f_df], ignore_index=True)
-            df['text'] = df['title'].astype(str) + ' ' + df['text'].astype(str)
+
         elif os.path.exists(os.path.join(project_dir, 'data', 'sample_isot.csv')):
             df = pd.read_csv(os.path.join(project_dir, 'data', 'sample_isot.csv'))
-            df['text'] = df['title'].astype(str) + ' ' + df['text'].astype(str)
+
         else:
             raise FileNotFoundError("Could not find True.csv/Fake.csv or data/sample_isot.csv.")
 
+    validate_frame(df)
+    df['text'] = article_text(df)
     print("\n" + "=" * 60)
     print("STEP 1: PUBLISHER CUE & ARTIFACT FREQUENCY ANALYSIS")
     print("=" * 60)
@@ -245,7 +251,8 @@ def main():
     ext_path = os.path.join(project_dir, args.external) if not os.path.isabs(args.external) else args.external
     if os.path.exists(ext_path):
         external_df = pd.read_csv(ext_path)
-        external_df['text'] = external_df['title'].astype(str) + ' ' + external_df['text'].astype(str)
+        validate_frame(external_df)
+        external_df['text'] = article_text(external_df)
 
     print("\n" + "=" * 60)
     print("STEP 3: ABLATION STUDY: CUE-TRAINED VS DEBIASED MODEL")

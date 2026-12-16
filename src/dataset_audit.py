@@ -5,7 +5,8 @@ import os
 import re
 import numpy as np
 import pandas as pd
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import HashingVectorizer
+from data_utils import normalized_text, validate_frame, article_text
 from sklearn.metrics.pairwise import cosine_similarity
 
 
@@ -87,91 +88,98 @@ def audit_reuters_cues_exact(df, text_column='text', label_column='label'):
     }
 
 
+def _similarity_pairs(texts, threshold=0.88, block_size=128):
+    """Fixed, stateless hashing; do not fit IDF on held-out documents.
+
+    Sparse blocks bound peak memory instead of allocating an N x N matrix.
+    This remains quadratic in worst-case runtime.
+    """
+    if not 0 < threshold <= 1:
+        raise ValueError("threshold must be in (0, 1]")
+    vectorizer = HashingVectorizer(n_features=2**18, alternate_sign=False,
+                                   ngram_range=(1, 2), norm='l2')
+    X = vectorizer.transform(texts)
+    for start in range(0, X.shape[0], block_size):
+        block = (X[start:start + block_size] @ X.T).tocoo()
+        for r, c, value in zip(block.row, block.col, block.data):
+            i = start + int(r)
+            if i < c and value >= threshold - 1e-12:
+                yield i, int(c), float(min(1, value))
+
+
 def audit_duplicates_and_contamination(df, text_column='text', label_column='label', near_dup_threshold=0.88):
-    """
-    Audits exact duplicates and near-duplicates (syndicated stories)
-    to verify that in-domain accuracy is not inflated by duplicated articles.
-    """
-    total = len(df)
-    texts = df[text_column].astype(str).tolist()
+    validate_frame(df, text_column, label_column, require_both=False)
+    texts = df[text_column].map(normalized_text).tolist()
     labels = df[label_column].values
-
-    # 1. Exact duplicates
-    exact_duplicate_mask = df.duplicated(subset=[text_column], keep='first')
-    exact_duplicate_count = int(exact_duplicate_mask.sum())
-
-    # Contradictory duplicates: exact same text with different labels
-    cross_label_duplicates = 0
-    grouped = df.groupby(text_column)[label_column].nunique()
-    cross_label_duplicates = int((grouped > 1).sum())
-
-    # 2. Near duplicates using TF-IDF cosine similarity
-    vec = TfidfVectorizer(max_features=2000, stop_words='english')
-    X_tfidf = vec.fit_transform(texts)
-    sim_matrix = cosine_similarity(X_tfidf)
-
-    np.fill_diagonal(sim_matrix, 0.0)
-    near_dup_pairs = []
-
-    rows, cols = np.where(sim_matrix >= near_dup_threshold)
-    seen = set()
-    for r, c in zip(rows, cols):
-        if r < c:
-            pair_key = (r, c)
-            if pair_key not in seen:
-                seen.add(pair_key)
-                near_dup_pairs.append({
-                    'index_1': int(r),
-                    'index_2': int(c),
-                    'similarity': round(float(sim_matrix[r, c]), 4),
-                    'same_label': bool(labels[r] == labels[c]),
-                    'label_1': int(labels[r]),
-                    'label_2': int(labels[c]),
-                })
-
+    exact_count = len(texts) - len(set(texts))
+    groups = pd.DataFrame({'key': texts, 'label': labels}).groupby('key')['label'].nunique()
+    count, sample = 0, []
+    for i, j, sim in _similarity_pairs(texts, near_dup_threshold):
+        count += 1
+        if len(sample) < 5:
+            sample.append({'index_1': i, 'index_2': j, 'similarity': round(sim, 4),
+                           'same_label': bool(labels[i] == labels[j]),
+                           'label_1': int(labels[i]), 'label_2': int(labels[j])})
     return {
-        'total_rows': total,
-        'exact_duplicates_count': exact_duplicate_count,
-        'exact_duplicate_rate': round(exact_duplicate_count / total * 100, 2) if total else 0.0,
-        'cross_label_contradiction_count': cross_label_duplicates,
-        'near_duplicate_pairs_found': len(near_dup_pairs),
-        'near_duplicate_threshold': near_dup_threshold,
-        'sample_near_duplicate_pairs': near_dup_pairs[:5],
+        'total_rows': len(texts), 'exact_duplicates_count': exact_count,
+        'exact_duplicate_rate': round(exact_count / len(texts) * 100, 2),
+        'cross_label_contradiction_count': int((groups > 1).sum()),
+        'near_duplicate_pairs_found': count, 'near_duplicate_threshold': near_dup_threshold,
+        'similarity_method': 'fixed hashed unigrams/bigrams cosine',
+        'sample_near_duplicate_pairs': sample,
     }
 
 
-def clean_and_deduplicate_dataset(df, text_column='text', label_column='label', drop_near_duplicates=True, threshold=0.90):
-    """
-    Produces a strictly deduplicated dataset with zero exact duplicates
-    and removed near-duplicate pairs to prevent test contamination.
-    """
+def clean_and_deduplicate_dataset(df, text_column='text', label_column='label', drop_near_duplicates=True, threshold=0.88):
+    """Remove identical rows and near duplicates; quarantine conflicting pairs."""
+    validate_frame(df, text_column, label_column, require_both=False)
     initial_len = len(df)
-    cleaned_df = df.drop_duplicates(subset=[text_column], keep='first').copy()
-    exact_dropped = initial_len - len(cleaned_df)
-
-    if drop_near_duplicates and len(cleaned_df) > 1:
-        texts = cleaned_df[text_column].astype(str).tolist()
-        vec = TfidfVectorizer(max_features=2000, stop_words='english')
-        X_tfidf = vec.fit_transform(texts)
-        sim_matrix = cosine_similarity(X_tfidf)
-        np.fill_diagonal(sim_matrix, 0.0)
-
-        to_drop = set()
-        rows, cols = np.where(sim_matrix >= threshold)
-        for r, c in zip(rows, cols):
-            if r < c and r not in to_drop and c not in to_drop:
-                to_drop.add(c)
-
-        if to_drop:
-            cleaned_df = cleaned_df.iloc[[i for i in range(len(cleaned_df)) if i not in to_drop]].copy()
-
-    final_len = len(cleaned_df)
-    return cleaned_df, {
-        'initial_count': initial_len,
-        'final_count': final_len,
-        'removed_count': initial_len - final_len,
+    cleaned = df.copy()
+    cleaned['_duplicate_key'] = cleaned[text_column].map(normalized_text)
+    conflicting = cleaned.groupby('_duplicate_key')[label_column].transform('nunique') > 1
+    exact_conflicts = int(conflicting.sum())
+    cleaned = cleaned.loc[~conflicting].drop_duplicates('_duplicate_key').drop(columns='_duplicate_key')
+    exact_dropped = initial_len - len(cleaned) - exact_conflicts
+    near_conflicts = set()
+    if drop_near_duplicates and len(cleaned) > 1:
+        texts = cleaned[text_column].map(normalized_text).tolist()
+        labels = cleaned[label_column].to_numpy()
+        # Quarantine both sides of every high-similarity conflicting-label pair.
+        for i, j, _ in _similarity_pairs(texts, threshold):
+            if labels[i] != labels[j]:
+                near_conflicts.update((i, j))
+        if near_conflicts:
+            cleaned = cleaned.iloc[[i for i in range(len(cleaned)) if i not in near_conflicts]]
+        texts = cleaned[text_column].map(normalized_text).tolist()
+        # Remove one endpoint of every remaining near-duplicate edge.
+        # We intentionally drop the later endpoint even if its earlier neighbor
+        # was itself dropped; this is conservative and order-dependent.
+        dropped = {j for i, j, _ in _similarity_pairs(texts, threshold)} if texts else set()
+        cleaned = cleaned.iloc[[i for i in range(len(cleaned)) if i not in dropped]]
+    return cleaned.copy(), {
+        'initial_count': initial_len, 'final_count': len(cleaned),
+        'removed_count': initial_len - len(cleaned),
         'exact_duplicates_removed': exact_dropped,
+        'conflicting_exact_rows_quarantined': exact_conflicts,
+        'conflicting_near_rows_quarantined': len(near_conflicts),
+        'near_duplicate_threshold': threshold,
     }
+
+
+def overlap_report(train_texts, test_texts, threshold=0.88, block_size=128):
+    """Report observed exact and near overlaps against the actual training corpus."""
+    train_texts = [normalized_text(t) for t in train_texts]
+    test_texts = [normalized_text(t) for t in test_texts]
+    exact = set(train_texts)
+    vec = HashingVectorizer(n_features=2**18, alternate_sign=False, ngram_range=(1, 2), norm='l2')
+    X, Y = vec.transform(train_texts), vec.transform(test_texts)
+    near = set()
+    for start in range(0, len(test_texts), block_size):
+        values = (Y[start:start+block_size] @ X.T).tocoo()
+        near.update(start + int(r) for r, value in zip(values.row, values.data) if value >= threshold - 1e-12)
+    return {'exact_overlap_test_rows': sum(t in exact for t in test_texts),
+            'near_overlap_test_rows': len(near), 'threshold': threshold,
+            'train_rows': len(train_texts), 'test_rows': len(test_texts)}
 
 
 def main():
@@ -186,8 +194,7 @@ def main():
         raise FileNotFoundError(f"Dataset not found at {data_path}")
 
     df = pd.read_csv(data_path)
-    if 'title' in df.columns and 'text' in df.columns:
-        df['text'] = df['title'].astype(str) + ' ' + df['text'].astype(str)
+    validate_frame(df)
 
     print(f"\n{'=' * 65}")
     print(f"AUDITING DATASET: {os.path.basename(data_path)} ({len(df)} articles)")

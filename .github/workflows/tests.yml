@@ -1,0 +1,60 @@
+name: Regression tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  classical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements-core.txt 'pytest>=8,<9'
+      - run: python -m pytest tests -q
+      - run: |
+          python src/train.py
+          python src/external_eval.py
+          python src/publisher_held_out.py
+          python src/dataset_audit.py
+          python src/leakage_experiments.py
+          python src/predict.py "The agency published its annual report after officials reviewed the figures and announced a revised schedule for public consultation."
+  neural:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-core.txt 'pytest>=8,<9'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest tests -q
+      - run: python src/train.py --train-lstm --train-transformer --epochs 1
+  optional-ui-explanations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements-core.txt 'pytest>=8,<9' 'streamlit>=1.40,<2' 'shap>=0.46,<1'
+      - run: python src/train.py
+      - run: python -m pytest tests/test_optional_ui.py -q
