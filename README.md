@@ -15,6 +15,10 @@ The original results were audited on 16 December 2026. The repository contains a
 
 See [audit findings](AUDIT_REPORT.md), [limitations](LIMITATIONS.md), and [recorded demo runs](reports/audit_demo_results.json). Earlier reported 75% external and 80.56% LOPO scores are historical, not reproduced by the revised pipeline. The original documentation remains in [repository history](https://github.com/shashivardhan-m/fake-news-detection/tree/749ddb2f12b2aa9b7857abc3a5d4eaff3cb84288).
 
+## Research-grade experiment workflow
+
+A separate, fail-closed workflow prepares the authorized full ISOT corpus, optional AVeriTeC claim diagnostic, and user-reviewed article benchmark. It supports five-seed random, temporal, publisher/event-group holdouts, independent calibration/validation/test, optional pinned pretrained DistilBERT, confidence and lexical-novelty diagnostics, abstention and error exports. **No full-corpus or reviewed-benchmark results are claimed yet.** Follow [the research protocol](RESEARCH_PROTOCOL.md) to acquire data, run experiments and understand blocked gates.
+
 ## Quick start (Python 3.12 recommended)
 
 ```bash

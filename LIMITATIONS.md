@@ -9,3 +9,6 @@
 - Default runs use one seed and fixed hyperparameters. Further validation and external calibration are needed.
 - Joblib and model checkpoints are trusted local artifacts only. Version changes require retraining.
 - Neural architecture corrections, SHAP tree attribution and UI have not been runtime-tested in this environment. Full dataset scale and resource usage are untested.
+
+
+The separate full-corpus research runner and reviewed external benchmark requirements are documented in [RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md). Code paths and regression fixtures are not a substitute for executed full-data experiments.

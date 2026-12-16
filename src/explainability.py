@@ -67,7 +67,9 @@ def explain_with_shap(model, features, feature_names, top_n=10):
         else:
             return get_top_contributing_features(model, features, feature_names, top_n)
 
-        shap_values = explainer.shap_values(features)
+        # TreeExplainer expects a dense array for sklearn tree models. Only
+        # explain the single prediction row; do not densify the training corpus.
+        shap_values = explainer.shap_values(features[:1].toarray())
         if isinstance(shap_values, list):
             shap_values = shap_values[1]
 
