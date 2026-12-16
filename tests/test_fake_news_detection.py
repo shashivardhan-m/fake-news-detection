@@ -10,7 +10,6 @@ from sklearn.linear_model import LogisticRegression
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
 
 from dataset_audit import audit_duplicates_and_contamination, audit_reuters_cues_exact, clean_and_deduplicate_dataset
-from deep_learning import DistilBERTModel, LSTMModel, TransformerModel
 from evaluation import ModelEvaluator
 from explainability import explain_prediction_breakdown
 from external_eval import wilson_score_interval, bootstrap_metric_ci, evaluate_satire_benchmark
@@ -199,6 +198,8 @@ def test_classical_model_serialization_consistency():
 
 
 def test_deep_learning_serialization_consistency():
+    pytest.importorskip("torch")
+    from deep_learning import LSTMModel
     texts = [
         "President signs law in capital.",
         "Shocking secret alien conspiracy exposed!",
@@ -350,6 +351,8 @@ def test_publisher_held_out_lopo_cv():
 
 
 def test_distilbert_transformer_architecture():
+    pytest.importorskip("torch")
+    from deep_learning import TransformerModel
     texts = [
         "President announces major fiscal legislation in capital.",
         "Outrageous secret conspiracy unmasked by internet sleuths!",

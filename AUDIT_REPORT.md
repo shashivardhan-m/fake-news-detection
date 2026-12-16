@@ -1,125 +1,41 @@
-# AUDIT_REPORT.md - Fake News Detection Project
+# Code and data audit — 2026-12-16
 
-## Source Code and Data Pipeline Audit
+Scope: all source, tests, data schemas, application and documentation at base commit `749ddb2f12b2aa9b7857abc3a5d4eaff3cb84288`. Reviewed statically and exercised the classical workflow using the bundled data. Historical audit findings and results remain accessible at that commit; the revised results are not directly comparable because the preprocessing and evaluation protocol changed.
 
-### Audit Scope
-This audit inspected the entire data pipeline from dataset loading through model training and evaluation, tracing:
-- Dataset loading and label processing
-- Data cleaning and deduplication
-- Feature engineering (TF-IDF)
-- Model training (Logistic Regression, Random Forest, LSTM, Transformer)
-- Train/test splitting
-- Publisher analysis and leakage detection
-- LOPO evaluation
-- External benchmark evaluation
-- Saturation diagnostics
+## Findings and remediation
 
----
-
-## FINDING 1: Reuters Dateline Leakage (CRITICAL)
-
-| Finding | File and Function | Severity |
+| Severity | Finding | Remediation/status |
 |---|---|---|
-| **100.0% of Real articles** in the ISOT dataset contain Reuters dateline markers (`WASHINGTON (Reuters) -`, `(Reuters) -`). **0.0% of Fake articles** contain these markers. | `src/preprocessing.py`: `strip_publisher_artifacts()`
-` `src/dataset_audit.py`: `audit_reuters_cues_exact()`
-` `src/leakage_experiments.py`: `analyze_publisher_leakage()` | **CRITICAL** |
-| A zero-intelligence heuristic checking solely for the substring `"reuters"` achieves: Sensitivity (Real): 100.0%, Specificity (Fake): 100.0%, Accuracy: 100.0%. | `src/leakage_experiments.py`: `evaluate_single_cue_heuristic()` | **CRITICAL** |
-| The `strip_publisher_artifacts()` function is opt-in via `--strip-cues` flag, defaulting to preserving cues. | `src/preprocessing.py` lines 60-69 | **HIGH** |
-## FINDING 2: Publisher-Label Confounding in External Benchmark (CRITICAL)
+| Critical | The fixture has 200 rows but 180 duplicate bodies. Only 20 distinct bodies, 10 per class; the old 100% score was not reproducible on this defensible split. | Deduplicate normalized text before splitting; retain sample counts and overlap report. **Data weakness remains.** |
+| Critical | External source URLs and assertions do not demonstrate that the supplied text is original or that the label is independently verified. The CSV contains publication dates beyond the previously claimed 2022–2023 window; some entries group debunked claims by a fact-checking/reference source rather than original publisher. | Relabel as exploratory; preserve original records. Manual provenance and licensing review still required. |
+| High | Main classical CV fit a vectorizer on the entire outer training set before CV; the evaluator also refit the supplied model in place. | Fit fresh vectorizer/classifier pipelines per fold; clone estimators. |
+| High | Deduplication used corpus-fitted TF-IDF and dense N×N similarities, and silently retained one label for contradictory identical texts. | Stateless hashed sparse block matching, normalized text, conflicting-pair quarantine; worst-case runtime still quadratic. |
+| High | Neural training used raw text while inference and external evaluation used cleaned text; validation vocabulary was fitted before internal split. | Consistent cleaned input; fit vocabulary on neural training partition and seed initialization. |
+| High | Transformer attention saw padding; BiLSTM final state included padded positions. | Attention padding mask and packed sequences. Static correction; neural runtime validation pending. |
+| High | Training crashed in external evaluation after model fitting because caller expected two values but function returned three. | Corrected return handling and ran training/external commands successfully. |
+| High | Stale model artifacts and mismatched cue flags could silently invalidate inference. | Versioned run metadata, active model list, mandatory matching preprocessing, incomplete-run guard. Retrain old artifacts. |
+| Medium | NLTK automatically attempted downloads at import and silently varied behavior depending on installed corpora; contraction expansion mishandled suffix order, and TF-IDF discarded single digits. | Deterministic default stopword handling, optional explicitly requested NLTK transformations; corrected contraction order and token pattern. |
+| Medium | Short/all-unknown inputs were still given a definitive prediction; empty attribution result was missing a key the UI accesses. | Abstain without requiring artifacts for short inputs; detect zero vocabulary overlap; stable explanation schema. |
+| Medium | Linear SHAP used the same evaluated row as the background; newer SHAP output dimensionality was not handled. | Exact linear coefficient × feature values; handle tree output shape and avoid pretending a single SVM fold explains the final model. SHAP dependency unavailable for runtime verification. |
+| Medium | ECE excluded probability zero; single-class confusion matrices could have wrong shape. | Include zero and fix binary label ordering; report Brier/ECE on valid probabilities. |
+| Medium | LOPO reported means of uneven random folds vs pooled held-out metrics; record provenance and overlap not tracked. | Pooled predictions, group separation check, near-overlap guard, per-record outputs. |
+| Medium | Report filenames/claims were inconsistent and the UI duplicated its own inference logic. | Shared inference path, clear demo labels, metadata/diagnostics, historical claims removed from current README. |
+| Low | Tests depended on PyTorch even for classical tests. | Lazy optional imports, regression suite, proposed separate CI jobs. |
 
-| Finding | File and Function | Severity |
-|---|---|---|
-| The external benchmark (`data/external_benchmark.csv`) uses a balanced factorial design (6 publishers x 3 Real + 3 Fake), eliminating publisher-label mutual information. However, the benchmark still contains publisher-specific phrases that could serve as shortcuts. | `data/BENCHMARK_METHODOLOGY.md``br` `data/external_benchmark.csv` | **CRITICAL** |
-| The benchmark includes fact-checking organizations (PolitiFact, Snopes) labeled as publishers. Per the methodology doc rule 4: Do not label a source as an ordinary publisher if it is actually a fact-checking organization. | `data/external_benchmark.csv` rows 20-28 (POL-R-x, SNO-R-x columns) | **HIGH** |
-| The `publisher_column` in the benchmark is named `publisher` but the category column is `publisher_category`. Mixing these could introduce labeling artifacts. | `src/publisher_held_out.py` line 172 | **MEDIUM** |
-## FINDING 3: Duplicate and Near-Duplicate Contamination (HIGH)
+## Actual verification
 
-| Finding | File and Function | Severity |
-|---|---|---|
-| `audit_duplicates_and_contamination()` uses TF-IDF cosine similarity with `near_dup_threshold=0.88` for near-duplicate detection. | `src/dataset_audit.py` line 109-111 | **HIGH** |
-| `clean_and_deduplicate_dataset()` drops near-duplicates at threshold 0.90, but this may not be sufficient. The ISOT dataset has repeated articles across rows (e.g., Fed interest rate article appears 20+ times). | `src/dataset_audit.py` lines 143-174 | **HIGH** |
-| The deduplication is applied BEFORE train/test split in `train.py`, but the `clean_and_deduplicate_dataset()` function fits TF-IDF on ALL data, enabling leakage. | `src/train.py` lines 267-270 | **HIGH** |
-| Exact duplicates exist: Article "Fed keeps interest rates steady amid inflation progress" appears at lines 2 and 12 of sample_isot.csv. | `data/sample_isot.csv` lines 2, 12 | **MEDIUM** |
-## FINDING 4: Train/Test Split Without Publisher Awareness (HIGH)
+- Source snapshot matched the Git blob hashes for every tracked file.
+- Classical training, external evaluation, dataset audit, cue-ablation and LOPO commands executed.
+- 14 new standard-library regression tests passed.
+- Python syntax compilation passed for source, UI and tests.
+- Full pytest execution, PyTorch neural execution, SHAP tree runtime and Streamlit UI were not verified in the audit environment because those optional dependencies were unavailable and package downloads were blocked. CI is provided to run the broader suite.
 
-| Finding | File and Function | Severity |
-|---|---|---|
-| `train.py` uses a simple stratified 80/20 random split (`train_test_split` with `stratify=df[label]`) without considering publisher identity. Articles from the same publisher can appear in both training and test sets. | `src/train.py` lines 283-285 | **HIGH** |
-| The random split does not prevent publisher leakage. A model can learn publisher-specific patterns in training and exploit them on test. | `src/train.py` | **HIGH** |
-| No group-aware splitting is implemented. | N/A | **HIGH** |
-## FINDING 5: LSTM/Transformer Data Preprocessing Leakage (HIGH)
+## Remaining priorities
 
-| Finding | File and Function | Severity |
-|---|---|---|
-| `train_lstm_model()` and `train_transformer_model()` in `train.py` fit tokenizers on the entire dataset (`SimpleTokenizer.fit_on_texts()` called on all texts) before splitting. | `src/deep_learning.py` lines 140-141, `train.py` lines 151-152 | **HIGH** |
-| Tokenizer vocabulary includes words from both train and test articles. | `src/train.py` lines 296-171 | **HIGH** |
-| `LSTMModel.predict()` and `TransformerModel.predict()` use the same fitted tokenizer for both train and test transformation. | `src/deep_learning.py` lines 205-219 | **HIGH** |
-## FINDING 6: Sparse Saturation Diagnostics (MEDIUM)
+1. Replace the demonstration fixture with a traceable, licensed research corpus. Verify source URLs, original claim text, exact verdicts and labels for every external example; distinguish claim source from verifying outlet.
+2. Build a substantially larger development set and a locked, independently verified evaluation set. Group by original source and event/claim family. Deduplicate across all splits and check time-based generalization.
+3. Use a separate development set for model/threshold selection and calibration. SVM calibration inside the training partition is not evidence of calibration on unseen publishers; validate externally.
+4. Run repeated-seed experiments with paired model comparisons and uncertainty intervals suitable for correlated claims. Save exact splits and predictions.
+5. Add a genuine pretrained transformer baseline only after dataset quality and split protocol are sound. Text-style classification is not fact verification; evaluate evidence-based retrieval separately.
 
-| Finding | File and Function | Severity |
-|---|---|---|
-| The satire diagnostic has only 4 examples (SAT-001 through SAT-004). | `data/satire_benchmark.csv` | **MEDIUM** |
-| The README reports because satirical writers master formal journalistic tone, tone-based models mistake satire for authentic news based on N=4 examples. | `README.md` lines 39-42, 80-94 | **MEDIUM** |
-| No statistical analysis is providedjust four isolated case studies. | N/A | **MEDIUM** |
-## FINDING 7: Missing Publisher Column in ISOT Dataset (MEDIUM)
-
-| Finding | File and Function | Severity |
-|---|---|---|
-| The ISOT dataset (`data/sample_isot.csv`) has columns: `title`, `text`, `subject`, `date`, `label`. No `publisher` column exists. | `data/sample_isot.csv` header line 1 | **MEDIUM** |
-| `publisher_held_out.py` requires a `publisher` or `source` column; the ISOT dataset cannot be used for LOPO experiments without adding publisher information. | `src/publisher_held_out.py` lines 172-174 | **MEDIUM** |
-| The external benchmark has publisher information, but the ISOT train/test split does not. | N/A | **MEDIUM** |
-## FINDING 8: Label Imbalance and Vague Thresholding (MEDIUM)
-
-| Finding | File and Function | Severity |
-|---|---|---|
-| The dataset has 51 Real vs 49 Fake articles in sample_isot.csv (slight imbalance). | `data/sample_isot.csv` | **LOW** |
-| `train.py` uses `class_weight balanced` in all models, which handles imbalance but masks the underlying distribution. | `src/models.py` lines 10-18 | **LOW** |
-| No threshold tuning or probability calibration analysis is reported beyond the default 0.5 argmax. | N/A | **LOW** |
-## FINDING 9: Cross-Validation Without Publisher Separation (MEDIUM)
-
-| Finding | File and Function | Severity |
-|---|---|---|
-| `ModelEvaluator.cross_validate_metrics()` uses standard StratifiedKFold without group awareness. | `src/evaluation.py` lines 140-195 | **MEDIUM** |
-| `train.py` runs CV on the same split that already has publisher leakage. | `src/train.py` lines 95-102 | **MEDIUM** |
-| No distinction between random split CV (publishers overlap) and publisher-held-out evaluation. | N/A | **MEDIUM** |
-## FINDING 10: External Benchmark Provenance (MEDIUM)
-
-| Finding | File and Function | Severity |
-|---|---|---|
-| The external benchmark has 36 articles across 6 publisher families with 3 Real + 3 Fake each. | `data/external_benchmark.csv` | **MEDIUM** |
-| Verification URLs and fact-checking notes are provided for each article. | `data/external_benchmark.csv` | **MEDIUM** |
-| Temporal separation from ISOT (2022-2023 vs 2016-2017) with dateline stripping. | `BENCHMARK_METHODOLOGY.md` | **MEDIUM** |
-| However, some articles may still contain residual publisher phrases from original sources. | N/A | **MEDIUM** |
-## SUMMARY OF FINDINGS
-
-| Severity | Count |
-|---|---|
-| CRITICAL | 3 |
-| HIGH | 6 |
-| MEDIUM | 5 |
-| LOW | 2 |
-
-### Key Leakage Issues Identified:
-1. Reuters dateline: 100% of real articles have it, 0% of fake zero-intelligence heuristic achieves 100% accuracy
-2. Tokenizer/vectorizer leakage: Fitted on entire dataset before split; includes test data vocabulary
-3. Random train/test split: Publisher overlap between train and test
-4. Duplicate/syndicated articles: Repeated content inflates dataset size
-5. Fact-checking orgs as publishers: PolitiFact/Snopes labeled as publisher blurring category lines
-
-### Recommended Immediate Actions (before any model retraining):
-1. Fix tokenizer/vectorizer fitting to occur only on training data after split
-2. Make publisher artifact stripping the default behavior
-3. Implement group-aware splitting or document limitations of random splits
-4. Add publisher column to ISOT or document that only random splits are supported
-5. Expand satire diagnostic beyond N=4 examples
-6. Separate fact-checking organizations from news publishers in analysis
-
-### Files Created (Phase 1 Complete):
-- `AUDIT_REPORT.md` Complete
-
-### Files to Create (Phases 2-9):
-- `DATASET_METHODOLOGY.md` Dataset quality and leakage audit details
-- `EVALUATION_METHODOLOGY.md` Defensible evaluation design
-- `ERROR_ANALYSIS.md` Error analysis and failure modes
-- `LIMITATIONS.md` Project limitations
-- Updated `README.md` Rewritten documentation
+No new article text, verification URLs or claimed ground-truth labels were fabricated during this remediation.

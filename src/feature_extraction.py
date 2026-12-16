@@ -10,6 +10,7 @@ class FeatureExtractor:
             min_df=min_df,
             sublinear_tf=sublinear_tf,
             strip_accents='unicode',
+            token_pattern=r'(?u)\b(?:\w{2,}|\d)\b',
         )
         self.is_fitted = False
 

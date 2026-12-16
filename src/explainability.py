@@ -52,8 +52,12 @@ def explain_with_shap(model, features, feature_names, top_n=10):
     """
     SHAP-based feature importance with fallback to linear coefficients.
     """
-    if not SHAP_AVAILABLE:
+    # Using the evaluated row as its own SHAP background produces zero
+    # attributions for linear models. Use exact feature x coefficient instead.
+    if hasattr(model, 'coef_'):
         return get_top_contributing_features(model, features, feature_names, top_n)
+    if not SHAP_AVAILABLE:
+        return None
 
     try:
         if hasattr(model, 'coef_'):
@@ -67,7 +71,11 @@ def explain_with_shap(model, features, feature_names, top_n=10):
         if isinstance(shap_values, list):
             shap_values = shap_values[1]
 
-        values = shap_values[0]
+        values = np.asarray(shap_values)[0]
+        if values.ndim == 2:
+            values = values[:, 1]
+        if values.shape != (len(feature_names),):
+            return None
         dense_features = features.toarray()[0]
         non_zero = np.where(dense_features != 0)[0]
 
@@ -105,6 +113,7 @@ def explain_prediction_breakdown(model, features, feature_names, top_n=10):
             'fake_evidence': [],
             'real_evidence': [],
             'publisher_cues_found': [],
+            'has_publisher_shortcut_risk': False,
             'disclaimer': (
                 "Feature attribution shows which words in the text most closely matched "
                 "patterns learned during training. It does NOT establish factual veracity."

@@ -12,6 +12,9 @@ from evaluation import ModelEvaluator
 from feature_extraction import FeatureExtractor
 from models import FakeNewsModel, MODEL_CONFIGS
 from preprocessing import TextPreprocessor
+from data_utils import article_text, validate_frame, file_sha256
+from run_config import make_preprocessor
+from dataset_audit import overlap_report
 
 
 def wilson_score_interval(successes, total, confidence=0.95):
@@ -19,8 +22,8 @@ def wilson_score_interval(successes, total, confidence=0.95):
     Computes Wilson score interval for binomial proportions.
     Provides robust confidence bounds especially on small sample sizes (e.g. N=36 or N=6).
     """
-    if total == 0:
-        return 0.0, 0.0
+    if total <= 0 or not 0 <= successes <= total or not 0 < confidence < 1:
+        raise ValueError('Invalid binomial counts or confidence level')
     z = stats.norm.ppf((1 + confidence) / 2)
     p = successes / total
     denominator = 1 + z**2 / total
@@ -35,6 +38,7 @@ def bootstrap_metric_ci(y_true, y_pred, metric_func, n_bootstraps=1000, confiden
     """
     rng = np.random.RandomState(seed)
     scores = []
+    y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
     n = len(y_true)
     for _ in range(n_bootstraps):
         idx = rng.randint(0, n, n)
@@ -43,7 +47,7 @@ def bootstrap_metric_ci(y_true, y_pred, metric_func, n_bootstraps=1000, confiden
         scores.append(metric_func(y_true[idx], y_pred[idx]))
 
     if not scores:
-        return 0.0, 1.0
+        return None, None
 
     lower = float(np.percentile(scores, (1 - confidence) / 2 * 100))
     upper = float(np.percentile(scores, (1 + confidence) / 2 * 100))
@@ -67,7 +71,8 @@ def evaluate_on_external_dataset(
     - Non-parametric bootstrap intervals for Macro F1
     - Per-publisher breakdown
     """
-    texts = external_df[text_column].astype(str).tolist()
+    validate_frame(external_df, text_column, label_column)
+    texts = external_df[text_column].tolist()
     y_true = external_df[label_column].values
 
     cleaned_texts = [preprocessor.preprocess(t) for t in texts]
@@ -88,7 +93,7 @@ def evaluate_on_external_dataset(
     n_correct = int(np.sum(y_true == y_pred))
 
     wilson_low, wilson_high = wilson_score_interval(n_correct, n_total)
-    macro_f1_func = lambda yt, yp: f1_score(yt, yp, average='macro', zero_division=0)
+    macro_f1_func = lambda yt, yp: f1_score(yt, yp, average='macro', labels=[0, 1], zero_division=0)
     boot_f1_low, boot_f1_high = bootstrap_metric_ci(y_true, y_pred, macro_f1_func)
 
     metrics['confidence_intervals'] = {
@@ -121,13 +126,22 @@ def evaluate_on_external_dataset(
                 'correct_count': sub_correct,
                 'accuracy': round(sub_acc, 4),
                 'wilson_95ci': [round(s_low, 4), round(s_high, 4)],
-                'macro_f1': round(float(f1_score(sub_true, sub_pred, average='macro', zero_division=0)), 4),
+                'macro_f1': round(float(f1_score(sub_true, sub_pred, average='macro', labels=[0, 1], zero_division=0)), 4),
             }
 
-    return {
-        'metrics': metrics,
-        'source_breakdown': source_breakdown,
-    }
+    category_breakdown = {}
+    if 'publisher_category' in external_df:
+        for category, group in external_df.groupby('publisher_category'):
+            mask = external_df['publisher_category'] == category
+            category_breakdown[category] = {'sample_size': len(group),
+                                            'accuracy': float(accuracy_score(y_true[mask], y_pred[mask]))}
+    predictions = [
+        {'id': str(row_id), 'label': int(yt), 'prediction': int(yp),
+         'p_fake': float(y_proba[i]) if y_proba is not None else None}
+        for i, (row_id, yt, yp) in enumerate(zip(external_df.get('id', external_df.index), y_true, y_pred))
+    ]
+    return {'metrics': metrics, 'source_breakdown': source_breakdown,
+            'publisher_category_breakdown': category_breakdown, 'predictions': predictions}
 
 
 def evaluate_satire_benchmark(
@@ -170,7 +184,7 @@ def evaluate_satire_benchmark(
     return results
 
 
-def run_full_external_evaluation(project_dir, external_csv_path, satire_csv_path=None, strip_cues=True):
+def run_full_external_evaluation(project_dir, external_csv_path, satire_csv_path=None, strip_cues=None):
     models_dir = os.path.join(project_dir, 'models')
     vectorizer_path = os.path.join(models_dir, 'tfidf_vectorizer.joblib')
     results_path = os.path.join(models_dir, 'results.json')
@@ -181,15 +195,13 @@ def run_full_external_evaluation(project_dir, external_csv_path, satire_csv_path
     extractor = FeatureExtractor()
     extractor.load(vectorizer_path)
 
-    preprocessor = TextPreprocessor(
-        preserve_negation=True,
-        preserve_numbers=True,
-        strip_publisher_cues=strip_cues,
-    )
-
+    preprocessor, config = make_preprocessor(models_dir, strip_cues)
+    active_models = set(config['model_keys'])
     external_df = pd.read_csv(external_csv_path)
-    if 'title' in external_df.columns and 'text' in external_df.columns:
-        external_df['text'] = external_df['title'].astype(str) + ' ' + external_df['text'].astype(str)
+    validate_frame(external_df)
+    external_df['text'] = article_text(external_df)
+    if 'id' in external_df and (external_df['id'].isna().any() or external_df['id'].duplicated().any()):
+        raise ValueError("Benchmark IDs must be unique and present")
 
     in_domain_results = {}
     if os.path.exists(results_path):
@@ -205,8 +217,10 @@ def run_full_external_evaluation(project_dir, external_csv_path, satire_csv_path
     for model_type in model_keys:
         filename = FakeNewsModel.get_filename(model_type)
         model_path = os.path.join(models_dir, filename)
-        if not os.path.exists(model_path):
+        if model_type not in active_models:
             continue
+        if not os.path.exists(model_path):
+            raise FileNotFoundError(f'Missing run artifact: {model_path}')
 
         display_name = FakeNewsModel.get_display_name(model_type)
         model = FakeNewsModel(model_type=model_type)
@@ -243,7 +257,7 @@ def run_full_external_evaluation(project_dir, external_csv_path, satire_csv_path
     # 2. Deep learning models if available
     lstm_path = os.path.join(models_dir, 'lstm_model.pt')
     lstm_tok = os.path.join(models_dir, 'lstm_tokenizer.joblib')
-    if os.path.exists(lstm_path) and os.path.exists(lstm_tok):
+    if 'lstm' in active_models:
         try:
             from deep_learning import LSTMModel
             lstm_model = LSTMModel()
@@ -276,11 +290,11 @@ def run_full_external_evaluation(project_dir, external_csv_path, satire_csv_path
                 'Macro F1 Drop (Δ)': f1_drop,
             })
         except Exception as e:
-            print(f"Warning: could not evaluate LSTM on external benchmark: {e}")
+            raise RuntimeError('LSTM external evaluation failed') from e
 
     trans_path = os.path.join(models_dir, 'transformer_model.pt')
     trans_tok = os.path.join(models_dir, 'transformer_tokenizer.joblib')
-    if os.path.exists(trans_path) and os.path.exists(trans_tok):
+    if 'transformer' in active_models:
         try:
             from deep_learning import TransformerModel
             trans_model = TransformerModel()
@@ -313,8 +327,10 @@ def run_full_external_evaluation(project_dir, external_csv_path, satire_csv_path
                 'Macro F1 Drop (Δ)': f1_drop,
             })
         except Exception as e:
-            print(f"Warning: could not evaluate Transformer on external benchmark: {e}")
+            raise RuntimeError('Transformer external evaluation failed') from e
 
+    if not comparison_table:
+        raise ValueError('No trained models listed in run manifest')
     summary_df = pd.DataFrame(comparison_table)
 
     # 3. Satire Diagnostic Evaluation (if present)
@@ -322,12 +338,18 @@ def run_full_external_evaluation(project_dir, external_csv_path, satire_csv_path
     if satire_csv_path and os.path.exists(satire_csv_path):
         satire_df = pd.read_csv(satire_csv_path)
         if 'title' in satire_df.columns and 'text' in satire_df.columns:
-            satire_df['text'] = satire_df['title'].astype(str) + ' ' + satire_df['text'].astype(str)
+            satire_df['text'] = article_text(satire_df)
         satire_report = evaluate_satire_benchmark(
             loaded_models, satire_df, preprocessor, extractor,
         )
         evaluation_report['satire_diagnostic_stress_test'] = satire_report
 
+    with open(os.path.join(models_dir, 'training_texts.json')) as f:
+        training_texts = json.load(f)
+    overlap = overlap_report(training_texts, external_df['text'].map(preprocessor.preprocess))
+    evaluation_report['_metadata'] = {'overlap': overlap, 'dataset_sha256': file_sha256(external_csv_path),
+                                     'sample_size': len(external_df),
+                                     'status': 'exploratory; provenance not independently verified'}
     return evaluation_report, summary_df, satire_report
 
 
@@ -383,7 +405,7 @@ def main():
     print(f"{'=' * 75}\n")
 
     report, summary_df, satire_report = run_full_external_evaluation(
-        project_dir, benchmark_path, satire_csv_path=satire_path, strip_cues=not args.keep_cues
+        project_dir, benchmark_path, satire_csv_path=satire_path, strip_cues=False if args.keep_cues else None
     )
 
     print("--- Generalization Gap Summary (with Wilson 95% Confidence Intervals) ---")
@@ -418,7 +440,7 @@ def main():
             })
         print(pd.DataFrame(sat_rows).to_string(index=False))
         print("\n*Note: Satire is isolated as an out-of-scope diagnostic stress test. Because satire adopts formal")
-        print(" journalistic tone and grammatical polish, stylistic classifiers mistake it for real news.")
+        print(" journalistic tone, some classifiers may mistake it for real news. Four examples cannot establish a rate.")
 
     out_json = os.path.join(models_dir, 'external_eval_results.json')
     with open(out_json, 'w') as f:
